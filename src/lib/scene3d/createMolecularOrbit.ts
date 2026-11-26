@@ -5,6 +5,8 @@ export interface MolecularOrbitHandle {
   podiumRingMat: THREE.MeshBasicMaterial;
   shockwaveRing: THREE.Mesh;
   shockwaveMat: THREE.MeshBasicMaterial;
+  rippleMesh: THREE.Mesh;
+  rippleMat: THREE.ShaderMaterial;
   moleculeGroup: THREE.Group;
   moleculeLineMat: THREE.LineBasicMaterial;
   moleculeNodeMat: THREE.MeshBasicMaterial;
@@ -13,6 +15,43 @@ export interface MolecularOrbitHandle {
   lightBeamMat: THREE.MeshBasicMaterial;
   dispose: () => void;
 }
+
+const RIPPLE_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const RIPPLE_FRAGMENT_SHADER = /* glsl */ `
+  uniform float uTime;
+  uniform float uPulse;
+  uniform float uOpacity;
+  uniform vec3 uAccentColor;
+
+  varying vec2 vUv;
+
+  void main() {
+    vec2 centered = (vUv - 0.5) * 2.0;
+    float r = length(centered);
+    if (r > 1.0) discard;
+
+    // Gentle ambient caustic rings
+    float caustic = sin(r * 22.0 - uTime * 1.8) * 0.5 + 0.5;
+    caustic = pow(caustic, 5.0) * 0.16;
+
+    // Expanding shockwave water ripple triggered on vial selection
+    float waveFront = uPulse * 1.1;
+    float ringDist = abs(r - waveFront);
+    float pulseWave = exp(-ringDist * 28.0) * (1.0 - uPulse) * 0.85;
+
+    float radialFade = smoothstep(1.0, 0.18, r);
+    float alpha = (caustic + pulseWave) * radialFade * uOpacity;
+
+    gl_FragColor = vec4(uAccentColor, alpha);
+  }
+`;
 
 export function createMolecularOrbit(): MolecularOrbitHandle {
   const geometries: THREE.BufferGeometry[] = [];
@@ -70,6 +109,27 @@ export function createMolecularOrbit(): MolecularOrbitHandle {
   shockwaveRing.rotation.x = Math.PI / 2;
   shockwaveRing.position.y = 0.05;
   podiumGroup.add(shockwaveRing);
+
+  // 1c. GLSL Water Ripple Overlay for Mirror Floor
+  const rippleGeo = new THREE.PlaneGeometry(13.6, 13.6, 1, 1);
+  geometries.push(rippleGeo);
+  const rippleMat = new THREE.ShaderMaterial({
+    vertexShader: RIPPLE_VERTEX_SHADER,
+    fragmentShader: RIPPLE_FRAGMENT_SHADER,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uPulse: { value: 0 },
+      uOpacity: { value: 0 },
+      uAccentColor: { value: new THREE.Color("#C6A769") },
+    },
+  });
+  materials.push(rippleMat);
+  const rippleMesh = new THREE.Mesh(rippleGeo, rippleMat);
+  rippleMesh.rotation.x = -Math.PI / 2;
+  rippleMesh.position.set(0, -1.41, 0);
 
   // 2. Botanical Molecular Constellation Orbit
   const moleculeGroup = new THREE.Group();
@@ -196,6 +256,8 @@ export function createMolecularOrbit(): MolecularOrbitHandle {
     podiumRingMat,
     shockwaveRing,
     shockwaveMat,
+    rippleMesh,
+    rippleMat,
     moleculeGroup,
     moleculeLineMat,
     moleculeNodeMat,

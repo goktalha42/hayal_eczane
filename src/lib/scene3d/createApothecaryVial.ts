@@ -14,13 +14,68 @@ export interface ApothecaryVialHandle {
   coreGroup: THREE.Group;
   ringMesh: THREE.Mesh;
   liquidMesh: THREE.Mesh;
-  liquidMat: THREE.MeshPhysicalMaterial;
+  liquidShaderMat: THREE.ShaderMaterial;
   dropMesh: THREE.Mesh;
   bubblesMesh: THREE.Points;
   hitMesh: THREE.Mesh;
   anchors: VialAnchors;
   dispose: () => void;
 }
+
+const LIQUID_VERTEX_SHADER = /* glsl */ `
+  uniform float uTime;
+  uniform vec2 uSlosh;
+
+  varying vec3 vNormal;
+  varying vec3 vViewPos;
+  varying float vHeightRatio;
+
+  void main() {
+    vec3 pos = position;
+    // Height ratio within liquid core (-1.12 .. +0.22)
+    float hRatio = clamp((pos.y + 1.12) / 1.34, 0.0, 1.0);
+    vHeightRatio = hRatio;
+
+    // Slosh tilt & surface wave strongest near top meniscus
+    float sloshTilt = (pos.x * uSlosh.x + pos.z * uSlosh.y) * smoothstep(0.25, 1.0, hRatio);
+    float microRipple = sin(pos.x * 7.5 + uTime * 3.8) * cos(pos.z * 7.5 - uTime * 3.1) * (0.014 + length(uSlosh) * 0.06) * smoothstep(0.55, 1.0, hRatio);
+    pos.y += sloshTilt + microRipple;
+
+    vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+    vViewPos = -mvPos.xyz;
+    vNormal = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const LIQUID_FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 uLiquidColor;
+  uniform vec3 uAccentColor;
+  uniform float uIntensity;
+  uniform float uTime;
+
+  varying vec3 vNormal;
+  varying vec3 vViewPos;
+  varying float vHeightRatio;
+
+  void main() {
+    vec3 N = normalize(vNormal);
+    vec3 V = normalize(vViewPos);
+    float fresnel = pow(1.0 - abs(dot(N, V)), 2.2);
+
+    // Brighter glowing meniscus near the top surface
+    float meniscus = smoothstep(0.76, 1.0, vHeightRatio);
+    float pulse = 0.92 + 0.08 * sin(uTime * 2.4);
+
+    vec3 baseCol = mix(uLiquidColor * 0.65, uLiquidColor * 1.25, vHeightRatio);
+    vec3 rimCol = mix(uLiquidColor, uAccentColor, 0.65);
+
+    vec3 col = baseCol * uIntensity * pulse + rimCol * (fresnel * 1.15 + meniscus * 0.55);
+    float alpha = clamp(0.72 + fresnel * 0.25 + meniscus * 0.15, 0.0, 0.96);
+
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
 
 function createLabelTexture(config: VialConfig): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
@@ -99,7 +154,7 @@ export function createApothecaryVial(
   const materials: THREE.Material[] = [];
   const textures: THREE.Texture[] = [];
 
-  // 1. Outer glass bottle lathe profile (stays on root group)
+  // 1. Outer glass bottle lathe profile
   const outerProfile = [
     new THREE.Vector2(0.0, -1.25),
     new THREE.Vector2(0.48, -1.25),
@@ -137,7 +192,7 @@ export function createApothecaryVial(
   glassMesh.userData = { vialIndex: index };
   group.add(glassMesh);
 
-  // 2. Inner luminous botanical serum core (coreGroup)
+  // 2. Inner luminous botanical serum core with GLSL Slosh Physics Shader
   const liquidProfile = [
     new THREE.Vector2(0.0, -1.12),
     new THREE.Vector2(0.45, -1.12),
@@ -149,19 +204,22 @@ export function createApothecaryVial(
   const liquidGeo = new THREE.LatheGeometry(liquidProfile, 48);
   geometries.push(liquidGeo);
 
-  const liquidMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(config.liquidHex),
-    emissive: new THREE.Color(config.liquidHex),
-    emissiveIntensity: 0.44,
-    roughness: 0.15,
-    metalness: 0.05,
-    transmission: 0.35,
+  const liquidShaderMat = new THREE.ShaderMaterial({
+    vertexShader: LIQUID_VERTEX_SHADER,
+    fragmentShader: LIQUID_FRAGMENT_SHADER,
     transparent: true,
-    opacity: 0.9,
+    depthWrite: false,
+    uniforms: {
+      uTime: { value: 0 },
+      uSlosh: { value: new THREE.Vector2(0, 0) },
+      uLiquidColor: { value: new THREE.Color(config.liquidHex) },
+      uAccentColor: { value: new THREE.Color(config.accentHex) },
+      uIntensity: { value: 0.85 },
+    },
   });
-  materials.push(liquidMat);
+  materials.push(liquidShaderMat);
 
-  const liquidMesh = new THREE.Mesh(liquidGeo, liquidMat);
+  const liquidMesh = new THREE.Mesh(liquidGeo, liquidShaderMat);
   liquidMesh.userData = { vialIndex: index };
   coreGroup.add(liquidMesh);
 
@@ -185,7 +243,7 @@ export function createApothecaryVial(
     color: new THREE.Color(config.accentHex),
     size: 0.036,
     transparent: true,
-    opacity: 0.78,
+    opacity: 0.82,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
@@ -198,7 +256,7 @@ export function createApothecaryVial(
   coreGroup.add(serumAnchor);
   group.add(coreGroup);
 
-  // 3. Minimalist curved label band (stays on root bottle body)
+  // 3. Minimalist curved label band
   const labelGeo = new THREE.CylinderGeometry(
     0.586,
     0.586,
@@ -230,7 +288,7 @@ export function createApothecaryVial(
   labelAnchor.position.set(-0.58, -0.22, 0.32);
   group.add(labelAnchor);
 
-  // 4. Cap assembly (capGroup: brushed brass collar + knurled ring + rim + obsidian bulb + capAnchor)
+  // 4. Cap assembly
   const collarGeo = new THREE.CylinderGeometry(0.285, 0.285, 0.22, 48);
   geometries.push(collarGeo);
   const brassMat = new THREE.MeshStandardMaterial({
@@ -292,7 +350,7 @@ export function createApothecaryVial(
   capGroup.add(capAnchor);
   group.add(capGroup);
 
-  // 5. Pipette assembly (pipetteGroup: borosilicate glass stem + glowing serum droplet)
+  // 5. Pipette assembly
   const pipetteGeo = new THREE.CylinderGeometry(0.032, 0.016, 1.52, 24);
   geometries.push(pipetteGeo);
   const pipetteMat = new THREE.MeshPhysicalMaterial({
@@ -359,7 +417,7 @@ export function createApothecaryVial(
     coreGroup,
     ringMesh,
     liquidMesh,
-    liquidMat,
+    liquidShaderMat,
     dropMesh,
     bubblesMesh,
     hitMesh,

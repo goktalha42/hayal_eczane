@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  MapPin,
   MessageCircle,
   MoveHorizontal,
   Phone,
@@ -23,8 +22,9 @@ import { usePharmacyStatus } from "@/hooks/usePharmacyStatus";
 import { soundEngine } from "@/lib/soundEngine";
 import { BotanicalEmblem } from "@/components/BotanicalEmblem";
 import { MagneticButton } from "@/components/MagneticButton";
-import { WebGLStage } from "./WebGLStage";
+import { WebGLStage, type PaletteOverride } from "./WebGLStage";
 import { PreloaderCurtain } from "./PreloaderCurtain";
+import { ConsultationWizard3D } from "./ConsultationWizard3D";
 import { HealthJournal3D } from "./HealthJournal3D";
 import { AccessPortal3D } from "./AccessPortal3D";
 import { cn } from "@/lib/utils";
@@ -53,9 +53,10 @@ const ANATOMY_PANELS = [
 const CHAPTERS = [
   { id: "act-1", code: "01", label: "Portal" },
   { id: "act-2", code: "02", label: "3D Vitrin" },
-  { id: "act-3", code: "03", label: "Makro" },
-  { id: "act-4", code: "04", label: "Rehber" },
-  { id: "act-5", code: "05", label: "İletişim" },
+  { id: "act-3", code: "03", label: "Sihirbaz" },
+  { id: "act-4", code: "04", label: "Makro" },
+  { id: "act-5", code: "05", label: "Rehber" },
+  { id: "act-6", code: "06", label: "İletişim" },
 ];
 
 const MACRO_PINS = [
@@ -83,6 +84,9 @@ export function Experience3D() {
   const pinElementRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [wizardPalette, setWizardPalette] = useState<PaletteOverride | null>(
+    null
+  );
   const [activeChapter, setActiveChapter] = useState(0);
   const [hoveringVial, setHoveringVial] = useState(false);
   const [draggingVial, setDraggingVial] = useState(false);
@@ -92,11 +96,22 @@ export function Experience3D() {
 
   const { mounted, status } = usePharmacyStatus();
   const activeVial = VIALS_CONFIG[activeIndex] ?? VIALS_CONFIG[0];
+  const currentAccentHex = wizardPalette?.accentHex ?? activeVial.accentHex;
 
   const handleSelectVial = useCallback((idx: number) => {
     soundEngine.playSelectChime(idx);
+    setWizardPalette(null);
     setActiveIndex(idx);
   }, []);
+
+  const handleWizardPreview = useCallback(
+    (vialIndex: number, palette: PaletteOverride | null) => {
+      soundEngine.playSelectChime(vialIndex);
+      setActiveIndex(vialIndex);
+      setWizardPalette(palette);
+    },
+    []
+  );
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -113,7 +128,17 @@ export function Experience3D() {
 
           const p = self.progress;
           const chapterIdx =
-            p < 0.16 ? 0 : p < 0.44 ? 1 : p < 0.65 ? 2 : p < 0.84 ? 3 : 4;
+            p < 0.14
+              ? 0
+              : p < 0.34
+                ? 1
+                : p < 0.52
+                  ? 2
+                  : p < 0.7
+                    ? 3
+                    : p < 0.86
+                      ? 4
+                      : 5;
           setActiveChapter(chapterIdx);
         },
       });
@@ -175,16 +200,17 @@ export function Experience3D() {
     };
   }, []);
 
-  // Keyboard ArrowLeft / ArrowRight navigation for the 5 vials
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") {
+        setWizardPalette(null);
         setActiveIndex((prev) => {
           const next = (prev + 1) % VIALS_CONFIG.length;
           soundEngine.playSelectChime(next);
           return next;
         });
       } else if (e.key === "ArrowLeft") {
+        setWizardPalette(null);
         setActiveIndex((prev) => {
           const next = (prev - 1 + VIALS_CONFIG.length) % VIALS_CONFIG.length;
           soundEngine.playSelectChime(next);
@@ -238,20 +264,21 @@ export function Experience3D() {
     >
       <PreloaderCurtain />
 
-      {/* Real-time 3D WebGL + GLSL Aurora + Exploded View + Bloom */}
+      {/* Real-time 3D WebGL + GPU Morph + Slosh + Mirror Floor + Lens FX */}
       {!webglFallback && (
         <WebGLStage
           scrollProgressRef={scrollProgressRef}
           pinElementRefs={pinElementRefs}
           activeIndex={activeIndex}
-          onSelectVial={setActiveIndex}
+          overrideColors={wizardPalette}
+          onSelectVial={handleSelectVial}
           onHoverVialChange={setHoveringVial}
           onDraggingChange={setDraggingVial}
           onFallback={() => setWebglFallback(true)}
         />
       )}
 
-      {/* 3D->2D Projected Macro Callout Pins (Act 3, zero React re-renders) */}
+      {/* 3D->2D Projected Macro Callout Pins (Act 4, zero React re-renders) */}
       <div
         aria-hidden="true"
         className="hidden md:block fixed inset-0 z-20 pointer-events-none overflow-hidden"
@@ -268,18 +295,18 @@ export function Experience3D() {
             <span className="relative flex h-3.5 w-3.5 items-center justify-center">
               <span
                 className="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping"
-                style={{ backgroundColor: activeVial.accentHex }}
+                style={{ backgroundColor: currentAccentHex }}
               />
               <span
                 className="relative inline-flex rounded-full h-2 w-2"
-                style={{ backgroundColor: activeVial.accentHex }}
+                style={{ backgroundColor: currentAccentHex }}
               />
             </span>
             <div className="h-px w-6 bg-[#F7F5F0]/45" />
             <div className="rounded-xl border border-[#F7F5F0]/18 bg-[#061410]/82 px-3 py-2 backdrop-blur-md shadow-lg">
               <p
                 className="font-mono text-[10px] uppercase tracking-[0.18em]"
-                style={{ color: activeVial.accentHex }}
+                style={{ color: currentAccentHex }}
               >
                 {pin.code} · {pin.title}
               </p>
@@ -374,7 +401,7 @@ export function Experience3D() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-[#091F18] transition-all hover:brightness-110"
-                style={{ backgroundColor: activeVial.accentHex }}
+                style={{ backgroundColor: currentAccentHex }}
               >
                 <MessageCircle className="w-4 h-4" />
                 <span className="hidden sm:inline">WhatsApp</span>
@@ -384,7 +411,7 @@ export function Experience3D() {
         </div>
       </header>
 
-      {/* Right Vertical 5-Chapter Navigator */}
+      {/* Right Vertical 6-Chapter Navigator */}
       <nav
         aria-label="Sahne bölümleri"
         className="hidden xl:flex fixed right-7 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-3"
@@ -413,7 +440,7 @@ export function Experience3D() {
                   isCurrent ? "w-6" : "w-2 bg-[#F7F5F0]/30 group-hover:w-3.5"
                 )}
                 style={
-                  isCurrent ? { backgroundColor: activeVial.accentHex } : undefined
+                  isCurrent ? { backgroundColor: currentAccentHex } : undefined
                 }
               />
             </a>
@@ -428,7 +455,7 @@ export function Experience3D() {
       >
         <span
           className="h-1.5 w-1.5 rounded-full"
-          style={{ backgroundColor: activeVial.accentHex }}
+          style={{ backgroundColor: currentAccentHex }}
         />
         <span>SAHNE AKIŞI</span>
         <span className="text-[#F7F5F0] tabular-nums">
@@ -436,10 +463,10 @@ export function Experience3D() {
         </span>
       </div>
 
-      {/* ACT 1: PORTAL HERO */}
+      {/* ACT 1: PORTAL HERO (GPU Cross Particles) */}
       <section
         id="act-1"
-        className="relative z-10 min-h-[125vh] flex flex-col justify-between px-4 sm:px-8 pt-28 pb-12 pointer-events-none"
+        className="relative z-10 min-h-[120vh] flex flex-col justify-between px-4 sm:px-8 pt-28 pb-12 pointer-events-none"
       >
         <div className="act1-content mx-auto w-full max-w-7xl my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-6">
@@ -452,7 +479,7 @@ export function Experience3D() {
               <span className="block overflow-hidden">Bilimin Zarafeti,</span>
               <span
                 className="block italic mt-1 transition-colors duration-500"
-                style={{ color: activeVial.accentHex }}
+                style={{ color: currentAccentHex }}
               >
                 Şifanın Huzurlu Hali.
               </span>
@@ -460,9 +487,8 @@ export function Experience3D() {
 
             <p className="hero-stagger max-w-lg text-sm sm:text-base leading-relaxed text-[#F7F5F0]/75">
               Hayal Eczanesi&apos;nin 5 uzmanlık dünyasını gerçek zamanlı 3D
-              sahnede keşfedin. Kaydırdıkça kamera sahnenin içine akar; 3D cam
-              şişeleri tıklayarak seçebilir veya sürükleyerek 360°
-              çevirebilirsiniz.
+              sahnede keşfedin. Kaydırdıkça parçacıklar şekil değiştirir,
+              şişeyi sürükledikçe içindeki serum fiziksel olarak çalkalanır.
             </p>
 
             <div className="hero-stagger pointer-events-auto flex flex-wrap items-center gap-3 pt-2">
@@ -477,13 +503,11 @@ export function Experience3D() {
               </MagneticButton>
               <MagneticButton>
                 <a
-                  href={PHARMACY_DATA.address.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#act-3"
                   className="inline-flex items-center gap-2 rounded-full border border-[#F7F5F0]/22 bg-[#061410]/55 px-5 py-3.5 text-sm font-medium text-[#F7F5F0] hover:border-[#C6A769] backdrop-blur-md transition-colors"
                 >
-                  <MapPin className="w-4 h-4 text-[#C6A769]" />
-                  <span>Yol Tarifi</span>
+                  <Sparkles className="w-4 h-4 text-[#C6A769]" />
+                  <span>Danışmanlık Sihirbazı</span>
                 </a>
               </MagneticButton>
             </div>
@@ -499,12 +523,11 @@ export function Experience3D() {
         </div>
       </section>
 
-      {/* ACT 2: INTERACTIVE 3D 5-VIAL ARC SHOWCASE */}
+      {/* ACT 2: INTERACTIVE 3D 5-VIAL MIRROR SHOWCASE (DNA Helix Particles) */}
       <section
         id="act-2"
-        className="relative z-10 min-h-[165vh] px-4 sm:px-8 py-24 flex flex-col justify-between pointer-events-none overflow-hidden"
+        className="relative z-10 min-h-[155vh] px-4 sm:px-8 py-24 flex flex-col justify-between pointer-events-none overflow-hidden"
       >
-        {/* Background Kinetic Typography Band */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-1/3 left-0 whitespace-nowrap select-none opacity-[0.045]"
@@ -533,7 +556,7 @@ export function Experience3D() {
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className="font-mono text-xs uppercase tracking-[0.2em]"
-                      style={{ color: activeVial.accentHex }}
+                      style={{ color: currentAccentHex }}
                     >
                       {activeVial.code} / 05 · {activeVial.subtitle}
                     </span>
@@ -564,7 +587,7 @@ export function Experience3D() {
                       >
                         <span
                           className="mt-1.5 h-1.5 w-1.5 rounded-full shrink-0"
-                          style={{ backgroundColor: activeVial.accentHex }}
+                          style={{ backgroundColor: currentAccentHex }}
                         />
                         <span>{spec}</span>
                       </li>
@@ -578,7 +601,7 @@ export function Experience3D() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#091F18] transition-transform hover:scale-[1.02]"
-                        style={{ backgroundColor: activeVial.accentHex }}
+                        style={{ backgroundColor: currentAccentHex }}
                       >
                         <MessageCircle className="w-4 h-4" />
                         <span>Eczacıya Sor</span>
@@ -649,32 +672,38 @@ export function Experience3D() {
         </div>
       </section>
 
-      {/* ACT 3: MACRO EXPLODED-VIEW CLINICAL ANATOMY */}
+      {/* ACT 3: 3D-REACTIVE CONSULTATION WIZARD */}
+      <ConsultationWizard3D
+        accentHex={currentAccentHex}
+        onPreviewUpdate={handleWizardPreview}
+      />
+
+      {/* ACT 4: MACRO EXPLODED-VIEW CLINICAL ANATOMY (Orbital Ring Particles) */}
       <section
-        id="act-3"
-        className="relative z-10 min-h-[155vh] px-4 sm:px-8 py-28 pointer-events-none"
+        id="act-4"
+        className="relative z-10 min-h-[150vh] px-4 sm:px-8 py-28 pointer-events-none"
       >
         <div className="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-6 space-y-12">
             <div className="space-y-3">
               <span
                 className="font-mono text-xs uppercase tracking-[0.22em]"
-                style={{ color: activeVial.accentHex }}
+                style={{ color: currentAccentHex }}
               >
-                03 · Yakın Plan Klinik Anatomi
+                04 · Yakın Plan Klinik Anatomi
               </span>
               <h2 className="font-serif text-4xl sm:text-5xl font-medium text-[#F7F5F0] leading-tight">
                 Her Detayda
                 <span
                   className="italic block"
-                  style={{ color: activeVial.accentHex }}
+                  style={{ color: currentAccentHex }}
                 >
                   Bilimsel Özen.
                 </span>
               </h2>
               <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#8DA698]">
                 Kaydırdıkça 3D formülasyon bileşenlerine ayrılır · Sürükleyerek
-                360° inceleyin
+                sıvıyı çalkalayın
               </p>
             </div>
 
@@ -687,7 +716,7 @@ export function Experience3D() {
                 >
                   <span
                     className="font-mono text-xs tracking-[0.2em]"
-                    style={{ color: activeVial.accentHex }}
+                    style={{ color: currentAccentHex }}
                   >
                     {panel.code} · {panel.label}
                   </span>
@@ -704,11 +733,11 @@ export function Experience3D() {
         </div>
       </section>
 
-      {/* ACT 4: HEALTH JOURNAL */}
-      <HealthJournal3D accentHex={activeVial.accentHex} />
+      {/* ACT 5: HORIZONTAL PINNED HEALTH JOURNAL */}
+      <HealthJournal3D accentHex={currentAccentHex} />
 
-      {/* ACT 5: ACCESS PORTAL */}
-      <AccessPortal3D accentHex={activeVial.accentHex} />
+      {/* ACT 6: ACCESS PORTAL */}
+      <AccessPortal3D accentHex={currentAccentHex} />
     </div>
   );
 }

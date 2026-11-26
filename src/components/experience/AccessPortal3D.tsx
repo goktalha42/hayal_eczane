@@ -35,7 +35,7 @@ export function AccessPortal3D({ accentHex }: { accentHex: string }) {
 
   return (
     <section
-      id="act-5"
+      id="act-6"
       className="relative z-10 min-h-screen px-4 sm:px-8 pt-24 pb-14 flex items-center"
     >
       <div
@@ -49,7 +49,7 @@ export function AccessPortal3D({ accentHex }: { accentHex: string }) {
               className="font-mono text-xs uppercase tracking-[0.22em]"
               style={{ color: accentHex }}
             >
-              05 · Ziyaret, Konum &amp; Doğrudan Erişim
+              06 · Ziyaret, Konum &amp; Doğrudan Erişim
             </span>
             <h2 className="font-serif text-4xl sm:text-5xl font-medium text-[#F7F5F0]">
               {PHARMACY_DATA.name}

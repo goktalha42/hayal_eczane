@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, BookOpen, Check, Clock, Info, X } from "lucide-react";
 import {
   PHARMACY_DATA,
@@ -21,20 +23,18 @@ function SpotlightGuideCard({
   article,
   imageSrc,
   accentHex,
-  index,
   onOpen,
+  horizontalMode,
 }: {
   article: HealthGuideArticle;
   imageSrc: string;
   accentHex: string;
-  index: number;
   onOpen: (a: HealthGuideArticle) => void;
+  horizontalMode?: boolean;
 }) {
   const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
-  const reduceMotion = useReducedMotion();
 
   const handleMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (reduceMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
     setSpot({
       x: ((e.clientX - rect.left) / rect.width) * 100,
@@ -44,21 +44,16 @@ function SpotlightGuideCard({
   };
 
   return (
-    <motion.article
+    <article
       data-ui-interactive
-      initial={reduceMotion ? false : { opacity: 0, y: 26 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{
-        duration: 0.65,
-        delay: index * 0.08,
-        ease: [0.22, 1, 0.36, 1],
-      }}
       onMouseMove={handleMove}
       onMouseLeave={() => setSpot((s) => ({ ...s, active: false }))}
-      className="group relative overflow-hidden rounded-[1.75rem] border border-[#F7F5F0]/14 bg-[#061410]/76 backdrop-blur-xl transition-all duration-400 hover:border-[#C6A769]/50 hover:-translate-y-1"
+      className={
+        horizontalMode
+          ? "group relative shrink-0 w-[76vw] max-w-[680px] overflow-hidden rounded-[2rem] border border-[#F7F5F0]/16 bg-[#061410]/80 backdrop-blur-xl transition-colors duration-400 hover:border-[#C6A769]/55"
+          : "group relative overflow-hidden rounded-[1.75rem] border border-[#F7F5F0]/14 bg-[#061410]/76 backdrop-blur-xl transition-all duration-400 hover:border-[#C6A769]/50"
+      }
     >
-      {/* Pointer-following surface spotlight */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"
@@ -69,12 +64,12 @@ function SpotlightGuideCard({
       />
 
       <div className="relative grid grid-cols-1 sm:grid-cols-12 h-full">
-        <div className="sm:col-span-5 relative min-h-[195px] sm:min-h-full overflow-hidden">
+        <div className="sm:col-span-5 relative min-h-[210px] sm:min-h-[320px] overflow-hidden">
           <Image
             src={imageSrc}
             alt={article.title}
             fill
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
+            className="journal-parallax-img object-cover scale-110 transition-transform duration-700 group-hover:scale-105"
           />
           <div
             aria-hidden="true"
@@ -82,7 +77,7 @@ function SpotlightGuideCard({
           />
         </div>
 
-        <div className="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-5">
+        <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
               <span style={{ color: accentHex }}>{article.category}</span>
@@ -92,7 +87,7 @@ function SpotlightGuideCard({
               </span>
             </div>
 
-            <h3 className="font-serif text-2xl font-medium text-[#F7F5F0] leading-snug">
+            <h3 className="font-serif text-2xl sm:text-3xl font-medium text-[#F7F5F0] leading-snug">
               {article.title}
             </h3>
 
@@ -116,12 +111,52 @@ function SpotlightGuideCard({
           </div>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
 
 export function HealthJournal3D({ accentHex }: { accentHex: string }) {
   const [selected, setSelected] = useState<HealthGuideArticle | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px)", () => {
+      const section = sectionRef.current;
+      const track = trackRef.current;
+      if (!section || !track) return;
+
+      const getScrollDist = () =>
+        Math.max(0, track.scrollWidth - window.innerWidth + 140);
+
+      const tween = gsap.to(track, {
+        x: () => -getScrollDist(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: () => `+=${Math.max(900, getScrollDist())}`,
+          pin: true,
+          scrub: 0.9,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      return () => {
+        tween.kill();
+      };
+    });
+
+    return () => mm.revert();
+  }, []);
 
   useEffect(() => {
     if (!selected) return;
@@ -134,19 +169,20 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
 
   return (
     <section
-      id="act-4"
-      className="relative z-10 min-h-screen px-4 sm:px-8 py-28 flex items-center"
+      id="act-5"
+      ref={sectionRef}
+      className="relative z-10 min-h-screen px-4 sm:px-8 py-20 lg:py-0 lg:flex lg:flex-col lg:justify-center overflow-hidden"
     >
-      <div className="mx-auto w-full max-w-7xl space-y-12">
+      <div className="mx-auto w-full max-w-7xl space-y-8 lg:space-y-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
+          <div className="space-y-2.5 max-w-2xl">
             <span
               className="font-mono text-xs uppercase tracking-[0.22em]"
               style={{ color: accentHex }}
             >
-              04 · Mevsimsel Sağlık Rehberi
+              05 · Mevsimsel Sağlık Rehberi
             </span>
-            <h2 className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.06] font-medium text-[#F7F5F0]">
+            <h2 className="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.05] font-medium text-[#F7F5F0]">
               Bilimsel
               <span className="italic" style={{ color: accentHex }}>
                 {" "}
@@ -154,20 +190,35 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
               </span>
             </h2>
           </div>
-          <p className="max-w-md text-sm sm:text-base text-[#F7F5F0]/72 leading-relaxed">
-            Ankara iklimine uygun cilt bariyeri bakımından takviye zamanlamasına
-            kadar sıkça sorulan başlıkları sade ve kanıta dayalı özetledik.
+          <p className="max-w-md text-xs sm:text-sm text-[#F7F5F0]/72 leading-relaxed">
+            Ankara iklimine uygun cilt bariyerinden takviye zamanlamasına kadar
+            özel rehberler. Masaüstünde aşağı kaydırdıkça yatay sinema şeridi
+            akar.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Desktop GSAP Horizontal Pinned Track */}
+        <div ref={trackRef} className="hidden lg:flex items-stretch gap-7 pr-24">
           {PHARMACY_DATA.healthGuides.map((article, idx) => (
             <SpotlightGuideCard
               key={article.id}
               article={article}
               imageSrc={GUIDE_IMAGES[idx % GUIDE_IMAGES.length]}
               accentHex={accentHex}
-              index={idx}
+              onOpen={setSelected}
+              horizontalMode
+            />
+          ))}
+        </div>
+
+        {/* Mobile / Tablet Clean Vertical Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:hidden">
+          {PHARMACY_DATA.healthGuides.map((article, idx) => (
+            <SpotlightGuideCard
+              key={article.id}
+              article={article}
+              imageSrc={GUIDE_IMAGES[idx % GUIDE_IMAGES.length]}
+              accentHex={accentHex}
               onOpen={setSelected}
             />
           ))}
