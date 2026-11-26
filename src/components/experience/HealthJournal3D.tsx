@@ -1,0 +1,306 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ArrowRight, BookOpen, Check, Clock, Info, X } from "lucide-react";
+import {
+  PHARMACY_DATA,
+  type HealthGuideArticle,
+  buildWhatsappHref,
+} from "@/data/pharmacy";
+
+const GUIDE_IMAGES = [
+  "/images/dermocosmetics-care.png",
+  "/images/magistral-compounding.png",
+  "/images/maternal-baby-care.png",
+  "/images/hero-botanical-pharmacy.png",
+];
+
+function SpotlightGuideCard({
+  article,
+  imageSrc,
+  accentHex,
+  index,
+  onOpen,
+}: {
+  article: HealthGuideArticle;
+  imageSrc: string;
+  accentHex: string;
+  index: number;
+  onOpen: (a: HealthGuideArticle) => void;
+}) {
+  const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
+  const reduceMotion = useReducedMotion();
+
+  const handleMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (reduceMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    setSpot({
+      x: ((e.clientX - rect.left) / rect.width) * 100,
+      y: ((e.clientY - rect.top) / rect.height) * 100,
+      active: true,
+    });
+  };
+
+  return (
+    <motion.article
+      data-ui-interactive
+      initial={reduceMotion ? false : { opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{
+        duration: 0.65,
+        delay: index * 0.08,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      onMouseMove={handleMove}
+      onMouseLeave={() => setSpot((s) => ({ ...s, active: false }))}
+      className="group relative overflow-hidden rounded-[1.75rem] border border-[#F7F5F0]/14 bg-[#061410]/76 backdrop-blur-xl transition-all duration-400 hover:border-[#C6A769]/50 hover:-translate-y-1"
+    >
+      {/* Pointer-following surface spotlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        style={{
+          opacity: spot.active ? 1 : 0,
+          background: `radial-gradient(420px circle at ${spot.x}% ${spot.y}%, rgba(198, 167, 105, 0.14), transparent 65%)`,
+        }}
+      />
+
+      <div className="relative grid grid-cols-1 sm:grid-cols-12 h-full">
+        <div className="sm:col-span-5 relative min-h-[195px] sm:min-h-full overflow-hidden">
+          <Image
+            src={imageSrc}
+            alt={article.title}
+            fill
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-[#061410]/20 to-[#061410]/85"
+          />
+        </div>
+
+        <div className="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-5">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
+              <span style={{ color: accentHex }}>{article.category}</span>
+              <span className="inline-flex items-center gap-1 text-[#8DA698]">
+                <Clock className="w-3 h-3" />
+                {article.readTime}
+              </span>
+            </div>
+
+            <h3 className="font-serif text-2xl font-medium text-[#F7F5F0] leading-snug">
+              {article.title}
+            </h3>
+
+            <p className="text-xs sm:text-sm leading-relaxed text-[#F7F5F0]/72">
+              {article.summary}
+            </p>
+          </div>
+
+          <div className="pt-3 border-t border-[#F7F5F0]/10 flex items-center justify-between">
+            <span className="text-[11px] font-mono text-[#8DA698]">
+              {article.season}
+            </span>
+            <button
+              type="button"
+              onClick={() => onOpen(article)}
+              className="inline-flex items-center gap-2 rounded-full border border-[#F7F5F0]/22 bg-[#F7F5F0]/8 px-4 py-2 text-xs font-medium text-[#F7F5F0] hover:bg-[#C6A769] hover:text-[#091F18] hover:border-[#C6A769] transition-colors cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Rehberi Oku</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
+export function HealthJournal3D({ accentHex }: { accentHex: string }) {
+  const [selected, setSelected] = useState<HealthGuideArticle | null>(null);
+
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
+
+  return (
+    <section
+      id="act-4"
+      className="relative z-10 min-h-screen px-4 sm:px-8 py-28 flex items-center"
+    >
+      <div className="mx-auto w-full max-w-7xl space-y-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <span
+              className="font-mono text-xs uppercase tracking-[0.22em]"
+              style={{ color: accentHex }}
+            >
+              04 · Mevsimsel Sağlık Rehberi
+            </span>
+            <h2 className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.06] font-medium text-[#F7F5F0]">
+              Bilimsel
+              <span className="italic" style={{ color: accentHex }}>
+                {" "}
+                Sağlık Okuryazarlığı.
+              </span>
+            </h2>
+          </div>
+          <p className="max-w-md text-sm sm:text-base text-[#F7F5F0]/72 leading-relaxed">
+            Ankara iklimine uygun cilt bariyeri bakımından takviye zamanlamasına
+            kadar sıkça sorulan başlıkları sade ve kanıta dayalı özetledik.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {PHARMACY_DATA.healthGuides.map((article, idx) => (
+            <SpotlightGuideCard
+              key={article.id}
+              article={article}
+              imageSrc={GUIDE_IMAGES[idx % GUIDE_IMAGES.length]}
+              accentHex={accentHex}
+              index={idx}
+              onOpen={setSelected}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Dark Frosted Glass Reading Modal */}
+      <AnimatePresence>
+        {selected && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="journal-modal-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelected(null)}
+            className="fixed inset-0 z-[65] flex items-center justify-center bg-[#040D0A]/78 backdrop-blur-lg p-4 sm:p-6 overflow-y-auto"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 14, scale: 0.98 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-[2rem] border border-[#F7F5F0]/18 bg-[#091F18] p-6 sm:p-10 text-[#F7F5F0] shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="Rehberi kapat"
+                className="sticky top-0 float-right inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F7F5F0]/20 bg-[#061410] text-[#F7F5F0] hover:bg-[#C6A769] hover:text-[#091F18] transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <div className="space-y-6 pr-2">
+                <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono uppercase tracking-[0.14em]">
+                  <span
+                    className="rounded-full px-3 py-1 text-[#091F18] font-semibold"
+                    style={{ backgroundColor: accentHex }}
+                  >
+                    {selected.category}
+                  </span>
+                  <span className="text-[#8DA698]">
+                    {selected.season} · {selected.readTime}
+                  </span>
+                </div>
+
+                <h3
+                  id="journal-modal-title"
+                  className="font-serif text-3xl sm:text-4xl font-medium leading-tight"
+                >
+                  {selected.title}
+                </h3>
+
+                <p className="text-sm sm:text-base leading-relaxed text-[#F7F5F0]/80">
+                  {selected.summary}
+                </p>
+
+                <div className="rounded-2xl border border-[#F7F5F0]/14 bg-[#061410]/70 p-5 space-y-3">
+                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#C6A769]">
+                    Hızlı Özet
+                  </p>
+                  <ul className="space-y-2">
+                    {selected.keyTakeaways.map((tip) => (
+                      <li
+                        key={tip}
+                        className="flex items-start gap-2.5 text-sm text-[#F7F5F0]/90"
+                      >
+                        <Check className="w-4 h-4 text-[#C6A769] shrink-0 mt-0.5" />
+                        <span>{tip}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="space-y-5">
+                  {selected.sections.map((sec) => (
+                    <div key={sec.heading} className="space-y-1.5">
+                      <h4 className="font-serif text-2xl font-medium text-[#F7F5F0]">
+                        {sec.heading}
+                      </h4>
+                      <p className="text-sm sm:text-base leading-relaxed text-[#F7F5F0]/75">
+                        {sec.body}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="rounded-2xl border border-[#C6A769]/30 bg-[#061410]/85 p-5 space-y-1.5">
+                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#C6A769]">
+                    Eczacı Notu
+                  </p>
+                  <p className="text-sm leading-relaxed text-[#F7F5F0]/90">
+                    {selected.pharmacistTip}
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-2.5 rounded-xl border border-[#F7F5F0]/12 bg-[#061410]/55 p-4 text-xs text-[#8DA698] leading-relaxed">
+                  <Info className="w-4 h-4 text-[#C6A769] shrink-0 mt-0.5" />
+                  <p>
+                    Bu içerik yalnızca genel sağlık okuryazarlığı amacıyla
+                    hazırlanmıştır; tıbbi tanı veya tedavi yerine geçmez.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <a
+                    href={buildWhatsappHref(
+                      `Merhaba Hayal Eczanesi, "${selected.title}" rehberiniz hakkında danışmak istiyorum.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#091F18]"
+                    style={{ backgroundColor: accentHex }}
+                  >
+                    <span>Konuyu Eczacımıza Sor</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setSelected(null)}
+                    className="rounded-full border border-[#F7F5F0]/22 px-5 py-2.5 text-sm text-[#F7F5F0] hover:bg-[#F7F5F0]/10 cursor-pointer"
+                  >
+                    Kapat
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}
