@@ -50,8 +50,8 @@ function SpotlightGuideCard({
       onMouseLeave={() => setSpot((s) => ({ ...s, active: false }))}
       className={
         horizontalMode
-          ? "group relative shrink-0 w-[76vw] max-w-[680px] overflow-hidden rounded-[2rem] border border-[#0F2920]/12 bg-white/85 backdrop-blur-xl shadow-[0_24px_60px_-24px_rgba(15,41,32,0.16)] transition-colors duration-400 hover:border-[#0F5132]/40"
-          : "group relative overflow-hidden rounded-[1.75rem] border border-[#0F2920]/12 bg-white/85 backdrop-blur-xl shadow-[0_18px_45px_-22px_rgba(15,41,32,0.14)] transition-all duration-400 hover:border-[#0F5132]/40"
+          ? "group relative shrink-0 w-[560px] overflow-hidden rounded-[2rem] border border-[#0F2920]/12 bg-white/88 backdrop-blur-xl shadow-[0_24px_60px_-24px_rgba(15,41,32,0.16)] transition-colors duration-400 hover:border-[#0F5132]/40"
+          : "group relative overflow-hidden rounded-[1.75rem] border border-[#0F2920]/12 bg-white/88 backdrop-blur-xl shadow-[0_18px_45px_-22px_rgba(15,41,32,0.14)] transition-all duration-400 hover:border-[#0F5132]/40"
       }
     >
       <div
@@ -77,7 +77,7 @@ function SpotlightGuideCard({
           />
         </div>
 
-        <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5 text-[#0F2920]">
+        <div className="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-5 text-[#0F2920]">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
               <span className="font-semibold" style={{ color: accentHex }}>
@@ -89,7 +89,7 @@ function SpotlightGuideCard({
               </span>
             </div>
 
-            <h3 className="font-serif text-2xl sm:text-3xl font-medium text-[#0F2920] leading-snug">
+            <h3 className="font-serif text-2xl font-medium text-[#0F2920] leading-snug">
               {article.title}
             </h3>
 
@@ -138,7 +138,7 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
       if (!section || !track) return;
 
       const getScrollDist = () =>
-        Math.max(0, track.scrollWidth - window.innerWidth + 140);
+        Math.max(0, track.scrollWidth - window.innerWidth + 48);
 
       const tween = gsap.to(track, {
         x: () => -getScrollDist(),
@@ -148,7 +148,7 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
           start: "top top",
           end: () => `+=${Math.max(900, getScrollDist())}`,
           pin: true,
-          scrub: 0.9,
+          scrub: 0.75,
           invalidateOnRefresh: true,
         },
       });
@@ -174,9 +174,9 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
     <section
       id="act-5"
       ref={sectionRef}
-      className="relative z-10 min-h-screen px-4 sm:px-8 py-20 lg:py-0 lg:flex lg:flex-col lg:justify-center overflow-hidden"
+      className="relative z-10 min-h-screen py-20 lg:py-0 lg:flex lg:flex-col lg:justify-center overflow-hidden"
     >
-      <div className="mx-auto w-full max-w-7xl space-y-8 lg:space-y-10">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 space-y-8 lg:space-y-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
             <span
@@ -199,31 +199,36 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
             akar.
           </p>
         </div>
+      </div>
 
-        <div ref={trackRef} className="hidden lg:flex items-stretch gap-7 pr-24">
-          {PHARMACY_DATA.healthGuides.map((article, idx) => (
-            <SpotlightGuideCard
-              key={article.id}
-              article={article}
-              imageSrc={GUIDE_IMAGES[idx % GUIDE_IMAGES.length]}
-              accentHex={accentHex}
-              onOpen={setSelected}
-              horizontalMode
-            />
-          ))}
-        </div>
+      {/* Full-bleed edge-to-edge horizontal track so NO card gets clipped inside max-w-7xl */}
+      <div
+        ref={trackRef}
+        className="hidden lg:flex items-stretch gap-7 mt-10 pl-[max(2rem,calc((100vw-80rem)/2+2rem))] pr-16 w-max"
+      >
+        {PHARMACY_DATA.healthGuides.map((article, idx) => (
+          <SpotlightGuideCard
+            key={article.id}
+            article={article}
+            imageSrc={GUIDE_IMAGES[idx % GUIDE_IMAGES.length]}
+            accentHex={accentHex}
+            onOpen={setSelected}
+            horizontalMode
+          />
+        ))}
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:hidden">
-          {PHARMACY_DATA.healthGuides.map((article, idx) => (
-            <SpotlightGuideCard
-              key={article.id}
-              article={article}
-              imageSrc={GUIDE_IMAGES[idx % GUIDE_IMAGES.length]}
-              accentHex={accentHex}
-              onOpen={setSelected}
-            />
-          ))}
-        </div>
+      {/* Mobile / Tablet Clean Vertical Grid */}
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 lg:hidden">
+        {PHARMACY_DATA.healthGuides.map((article, idx) => (
+          <SpotlightGuideCard
+            key={article.id}
+            article={article}
+            imageSrc={GUIDE_IMAGES[idx % GUIDE_IMAGES.length]}
+            accentHex={accentHex}
+            onOpen={setSelected}
+          />
+        ))}
       </div>
 
       {/* Bright Frosted Ivory Reading Modal */}

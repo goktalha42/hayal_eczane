@@ -29,7 +29,6 @@ const VERTEX_SHADER = /* glsl */ `
   void main() {
     vMix = aMix;
 
-    // 1. Ambient breeze particles
     vec3 ambientPos = position;
     float swirlAngle = uScroll * 2.8 + aSeed * 1.4;
     float s = sin(swirlAngle * 0.35);
@@ -37,8 +36,7 @@ const VERTEX_SHADER = /* glsl */ `
     ambientPos.xz = mat2(c, -s, s, c) * ambientPos.xz;
     ambientPos.z += mod(uScroll * 14.5 + aSeed * 18.0 + uVelocity * 1.6, 22.0) - 11.0;
 
-    // 2. Gentle rotation on morphed formations
-    float rot = uTime * 0.28;
+    float rot = uTime * 0.25;
     float rs = sin(rot);
     float rc = cos(rot);
 
@@ -50,7 +48,7 @@ const VERTEX_SHADER = /* glsl */ `
     helixPos.y += sin(uTime * 0.8 + aSeed * 6.28) * 0.08;
 
     vec3 orbitPos = aPosOrbit;
-    float oRot = uTime * 0.45 + aSeed * 0.3;
+    float oRot = uTime * 0.42 + aSeed * 0.3;
     float os = sin(oRot);
     float oc = cos(oRot);
     orbitPos.xz = mat2(oc, -os, os, oc) * orbitPos.xz;
@@ -64,20 +62,20 @@ const VERTEX_SHADER = /* glsl */ `
       helixPos * uMorphHelix +
       orbitPos * uMorphOrbit;
 
-    pos.y += sin(uTime * 0.55 + aSeed * 12.0) * 0.14;
-    pos.x += cos(uTime * 0.42 + aSeed * 8.0) * 0.1;
+    pos.y += sin(uTime * 0.55 + aSeed * 12.0) * 0.12;
+    pos.x += cos(uTime * 0.42 + aSeed * 8.0) * 0.08;
 
-    pos.x += uMouse.x * 0.32 * (0.3 + aMix * 0.7);
-    pos.y += uMouse.y * 0.22 * (0.3 + aMix * 0.7);
+    pos.x += uMouse.x * 0.28 * (0.3 + aMix * 0.7);
+    pos.y += uMouse.y * 0.18 * (0.3 + aMix * 0.7);
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
     float dist = max(1.0, -mvPosition.z);
-    float velBoost = 1.0 + clamp(uVelocity, 0.0, 1.5) * 0.45;
-    float morphBoost = 1.0 + totalMorph * 0.28;
-    gl_PointSize = aScale * uPixelRatio * velBoost * morphBoost * (30.0 / dist);
-    vAlpha = smoothstep(23.0, 2.8, dist) * (0.32 + 0.45 * (sin(uTime * 1.05 + aSeed * 15.0) * 0.5 + 0.5));
+    float velBoost = 1.0 + clamp(uVelocity, 0.0, 1.4) * 0.35;
+    float morphBoost = 1.0 + totalMorph * 0.22;
+    gl_PointSize = aScale * uPixelRatio * velBoost * morphBoost * (20.0 / dist);
+    vAlpha = smoothstep(22.0, 3.0, dist) * (0.18 + 0.24 * (sin(uTime * 1.05 + aSeed * 15.0) * 0.5 + 0.5));
   }
 `;
 
@@ -93,7 +91,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     float d = length(uv);
     if (d > 0.5) discard;
 
-    float glow = pow(1.0 - d * 2.0, 1.9);
+    float glow = pow(1.0 - d * 2.0, 2.0);
     vec3 col = mix(uColorA, uColorB, vMix);
     gl_FragColor = vec4(col, glow * vAlpha);
   }
@@ -118,7 +116,6 @@ export function createParticleField(count: number): ParticleFieldHandle {
     positions[i * 3 + 1] = ySpread;
     positions[i * 3 + 2] = Math.sin(angle) * radius - 2.0;
 
-    // 3D Botanical Cross in Hero
     const arm = i % 3;
     if (arm === 0) {
       posCross[i * 3] = (Math.random() - 0.5) * 0.92 - 1.3;
@@ -136,7 +133,6 @@ export function createParticleField(count: number): ParticleFieldHandle {
       posCross[i * 3 + 2] = (Math.random() - 0.5) * 0.45 - 1.1;
     }
 
-    // 3D DNA Double Helix behind Act 2 row
     const t = (i / count) * Math.PI * 6.0 - Math.PI * 3.0;
     const strand = i % 2 === 0 ? 1 : -1;
     const isRung = i % 9 === 0;
@@ -144,16 +140,15 @@ export function createParticleField(count: number): ParticleFieldHandle {
       const lerpT = Math.random() * 2 - 1;
       posHelix[i * 3] = Math.cos(t) * 2.1 * lerpT;
       posHelix[i * 3 + 1] = t * 0.42 + 0.5;
-      posHelix[i * 3 + 2] = Math.sin(t) * 2.1 * lerpT - 2.4;
+      posHelix[i * 3 + 2] = Math.sin(t) * 2.1 * lerpT - 2.6;
     } else {
       posHelix[i * 3] =
         Math.cos(t) * 2.1 * strand + (Math.random() - 0.5) * 0.16;
       posHelix[i * 3 + 1] = t * 0.42 + 0.5 + (Math.random() - 0.5) * 0.12;
       posHelix[i * 3 + 2] =
-        Math.sin(t) * 2.1 * strand + (Math.random() - 0.5) * 0.16 - 2.4;
+        Math.sin(t) * 2.1 * strand + (Math.random() - 0.5) * 0.16 - 2.6;
     }
 
-    // 3D Atomic Orbital Rings around Act 4 macro bottle
     const ringIdx = i % 3;
     const oa = Math.random() * Math.PI * 2;
     const orad = 1.65 + ringIdx * 0.32 + (Math.random() - 0.5) * 0.14;
@@ -167,7 +162,7 @@ export function createParticleField(count: number): ParticleFieldHandle {
     posOrbit[i * 3 + 1] = oy * ct - oz * st;
     posOrbit[i * 3 + 2] = oy * st + oz * ct + 1.65;
 
-    scales[i] = 0.65 + Math.random() * 1.75;
+    scales[i] = 0.65 + Math.random() * 1.5;
     seeds[i] = Math.random();
     mixes[i] = Math.random();
   }
@@ -180,7 +175,6 @@ export function createParticleField(count: number): ParticleFieldHandle {
   geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
   geometry.setAttribute("aMix", new THREE.BufferAttribute(mixes, 1));
 
-  // NormalBlending so emerald & golden botanical motes read crisply on bright sunlit studio skies
   const material = new THREE.ShaderMaterial({
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
@@ -196,7 +190,7 @@ export function createParticleField(count: number): ParticleFieldHandle {
       uMorphOrbit: { value: 0 },
       uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
       uMouse: { value: new THREE.Vector2(0, 0) },
-      uColorA: { value: new THREE.Color("#0F5132") },
+      uColorA: { value: new THREE.Color("#0F4C36") },
       uColorB: { value: new THREE.Color("#B68D40") },
     },
   });

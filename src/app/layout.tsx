@@ -89,7 +89,7 @@ export default function RootLayout({
       lang="tr"
       className={`${cormorant.variable} ${jakarta.variable} ${jetbrains.variable}`}
     >
-      <body className="min-h-screen bg-[#EDF4F0] text-[#0F2920] antialiased relative">
+      <body className="min-h-screen bg-[#E7ECE8] text-[#0F2920] antialiased relative">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(pharmacyJsonLd) }}

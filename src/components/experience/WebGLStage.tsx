@@ -3,10 +3,8 @@
 import { useEffect, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { VIALS_CONFIG } from "@/lib/scene3d/vialsConfig";
 import {
@@ -122,13 +120,13 @@ export function WebGLStage({
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 0.94;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const currentBg = new THREE.Color(VIALS_CONFIG[0].bgHex);
     scene.background = currentBg;
-    scene.fog = new THREE.FogExp2(currentBg.getHex(), 0.014);
+    scene.fog = new THREE.FogExp2(currentBg.getHex(), 0.012);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 0.25, 7.8);
@@ -139,35 +137,27 @@ export function WebGLStage({
     scene.environment = envRT.texture;
     roomEnv.dispose();
 
-    // Post-processing: RenderPass -> Controlled Bloom -> Chromatic Aberration Lens Pass
+    // Post-processing without bloom blowout: RenderPass -> ChromaticAberration Lens Pass
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(width, height),
-      0.16,
-      0.38,
-      0.9
-    );
-    composer.addPass(bloomPass);
 
     const lensPass = new ShaderPass(ChromaticAberrationShader);
     composer.addPass(lensPass);
 
-    // High-key sunlit botanical studio lighting
-    const hemiLight = new THREE.HemisphereLight("#FFFFFF", "#DCE8E0", 1.15);
+    // Balanced daylight studio lighting (zero overexposure)
+    const hemiLight = new THREE.HemisphereLight("#FFFDF9", "#CFC9BC", 0.72);
     scene.add(hemiLight);
 
-    const ambientLight = new THREE.AmbientLight("#FFFFFF", 0.65);
+    const ambientLight = new THREE.AmbientLight("#FFFFFF", 0.34);
     scene.add(ambientLight);
 
-    const sunKeyLight = new THREE.DirectionalLight("#FFFDF7", 2.35);
-    sunKeyLight.position.set(5, 8, 7);
+    const sunKeyLight = new THREE.DirectionalLight("#FFF8EC", 1.15);
+    sunKeyLight.position.set(4, 7, 6);
     scene.add(sunKeyLight);
 
-    const rimLight = new THREE.PointLight(VIALS_CONFIG[0].liquidHex, 14, 24, 1.4);
-    rimLight.position.set(-4.5, 2.5, -2.0);
-    scene.add(rimLight);
+    const fillLight = new THREE.DirectionalLight("#E6F0EC", 0.45);
+    fillLight.position.set(-5, 3, -3);
+    scene.add(fillLight);
 
     const aurora = createAuroraBackdrop();
     scene.add(aurora.mesh);
@@ -177,29 +167,12 @@ export function WebGLStage({
     scene.add(molecular.moleculeGroup);
     scene.add(molecular.glassOrbsGroup);
 
-    // Bright pearl-glass studio mirror floor under the 5 side-by-side vials in Act 2
-    let mirrorGeo: THREE.PlaneGeometry | null = null;
-    let mirrorFloor: Reflector | null = null;
-    if (!isMobile) {
-      mirrorGeo = new THREE.PlaneGeometry(18, 9);
-      mirrorFloor = new Reflector(mirrorGeo, {
-        clipBias: 0.003,
-        textureWidth: 512,
-        textureHeight: 512,
-        color: 0xdce6e0,
-      });
-      mirrorFloor.rotation.x = -Math.PI / 2;
-      mirrorFloor.position.set(0, -1.06, 0);
-      mirrorFloor.visible = false;
-      scene.add(mirrorFloor);
-    }
-
     const portalGroup = new THREE.Group();
     const portalGeoOuter = new THREE.TorusGeometry(2.58, 0.011, 16, 140);
     const portalMatOuter = new THREE.MeshBasicMaterial({
       color: new THREE.Color(VIALS_CONFIG[0].accentHex),
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.24,
     });
     const portalOuter = new THREE.Mesh(portalGeoOuter, portalMatOuter);
 
@@ -207,7 +180,7 @@ export function WebGLStage({
     const portalMatInner = new THREE.MeshBasicMaterial({
       color: new THREE.Color(VIALS_CONFIG[0].liquidHex),
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.2,
     });
     const portalInner = new THREE.Mesh(portalGeoInner, portalMatInner);
     portalInner.rotation.x = 0.28;
@@ -221,22 +194,22 @@ export function WebGLStage({
       return handle;
     });
 
-    const particleField = createParticleField(isMobile ? 1000 : 2200);
+    const particleField = createParticleField(isMobile ? 950 : 1900);
     scene.add(particleField.points);
 
     // Curved 3D Cinema Camera Rail across 6 acts
     const camPosCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.0, 0.22, 7.6), // Act 1: Sunlit Hero
-      new THREE.Vector3(0.0, 0.45, 8.6), // Act 2: Wide center view of ALL 5 side-by-side vials
-      new THREE.Vector3(-0.35, 0.15, 6.4), // Act 3: 3D-Reactive Wizard
-      new THREE.Vector3(-0.75, 0.08, 4.9), // Act 4: Macro Exploded Inspection
-      new THREE.Vector3(0.25, 0.2, 7.4), // Act 5: Horizontal Pinned Health Journal
-      new THREE.Vector3(0.0, 0.35, 8.2), // Act 6: Access Portal Finale
+      new THREE.Vector3(0.0, 0.22, 7.6),
+      new THREE.Vector3(0.0, 0.48, 8.65),
+      new THREE.Vector3(-0.35, 0.15, 6.4),
+      new THREE.Vector3(-0.75, 0.08, 4.9),
+      new THREE.Vector3(0.25, 0.2, 7.4),
+      new THREE.Vector3(0.0, 0.35, 8.2),
     ]);
 
     const camLookCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0.2, 0.0, 0.0),
-      new THREE.Vector3(0.0, 0.05, 0.0), // Straight center look at the 5-bottle row
+      new THREE.Vector3(0.0, 0.12, 0.0),
       new THREE.Vector3(-0.35, 0.0, 0.0),
       new THREE.Vector3(0.95, 0.0, 0.0),
       new THREE.Vector3(-0.4, 0.05, 0.0),
@@ -358,7 +331,6 @@ export function WebGLStage({
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       composer.setSize(w, h);
-      bloomPass.resolution.set(w, h);
     };
     window.addEventListener("resize", handleResize);
 
@@ -414,7 +386,7 @@ export function WebGLStage({
         } else {
           const eased = 1 - Math.pow(1 - p, 3);
           molecular.rippleMat.uniforms.uPulse.value = eased;
-          shockImpulse = (1 - eased) * 0.0024;
+          shockImpulse = (1 - eased) * 0.0022;
         }
       }
 
@@ -434,7 +406,6 @@ export function WebGLStage({
       if (scene.fog instanceof THREE.FogExp2) {
         scene.fog.color.copy(currentBg);
       }
-      rimLight.color.lerp(targetLiquidColor, 0.06);
       portalMatOuter.color.lerp(targetAccentColor, 0.06);
       portalMatInner.color.lerp(targetLiquidColor, 0.06);
       molecular.rippleMat.uniforms.uAccentColor.value.lerp(
@@ -468,11 +439,11 @@ export function WebGLStage({
         1.5,
         smoothVelocity * 44
       );
-      particleField.material.uniforms.uMorphCross.value = w1 * 0.85;
+      particleField.material.uniforms.uMorphCross.value = w1 * 0.82;
       particleField.material.uniforms.uMorphHelix.value =
-        clamp01(act2Weight + act3WizWeight * 0.4) * 0.88;
+        clamp01(act2Weight + act3WizWeight * 0.4) * 0.82;
       particleField.material.uniforms.uMorphOrbit.value =
-        act4MacroWeight * 0.92;
+        act4MacroWeight * 0.88;
       particleField.material.uniforms.uMouse.value.copy(smoothMouse);
       particleField.material.uniforms.uColorA.value.lerp(targetAccentColor, 0.055);
       particleField.material.uniforms.uColorB.value.lerp(targetLiquidColor, 0.055);
@@ -482,13 +453,8 @@ export function WebGLStage({
         camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.12);
         camera.updateProjectionMatrix();
       }
-      bloomPass.strength = THREE.MathUtils.lerp(
-        bloomPass.strength,
-        Math.min(0.28, 0.15 + smoothVelocity * 3 + act4MacroWeight * 0.06),
-        0.1
-      );
       const targetAberration = Math.min(
-        0.0046,
+        0.0044,
         smoothVelocity * 0.14 + shockImpulse
       );
       lensPass.uniforms.uAberration.value = THREE.MathUtils.lerp(
@@ -502,8 +468,8 @@ export function WebGLStage({
       camLookCurve.getPointAt(scroll, splineLookPos);
       camera.position.lerp(
         targetVec.set(
-          splineCamPos.x + smoothMouse.x * 0.36,
-          splineCamPos.y + smoothMouse.y * 0.22,
+          splineCamPos.x + smoothMouse.x * 0.34,
+          splineCamPos.y + smoothMouse.y * 0.2,
           splineCamPos.z
         ),
         0.08
@@ -522,30 +488,27 @@ export function WebGLStage({
       portalOuter.rotation.z = elapsed * 0.18 + scroll * 3.0;
       portalInner.rotation.z = -elapsed * 0.24 - scroll * 2.0;
       portalOuter.rotation.x = Math.sin(elapsed * 0.3) * 0.14 + scroll * 0.6;
-      portalMatOuter.opacity = 0.28 * (1 - act2Weight * 0.7 - act5JournalWeight * 0.7);
-      portalMatInner.opacity = 0.22 * (1 - act2Weight * 0.7 - act5JournalWeight * 0.7);
+      portalMatOuter.opacity =
+        0.24 * (1 - act2Weight * 0.8 - act5JournalWeight * 0.9);
+      portalMatInner.opacity =
+        0.18 * (1 - act2Weight * 0.8 - act5JournalWeight * 0.9);
 
       molecular.moleculeGroup.rotation.y = elapsed * 0.12 + scroll * 2.4;
       molecular.moleculeGroup.rotation.x = Math.sin(elapsed * 0.2) * 0.12;
-      const molVis = clamp01(w1 + act4MacroWeight * 0.85 + act6FinaleWeight * 0.35);
-      molecular.moleculeNodeMat.opacity = 0.42 * molVis;
-      molecular.moleculeLineMat.opacity = 0.14 * molVis;
+      const molVis = clamp01(w1 + act4MacroWeight * 0.85 + act6FinaleWeight * 0.3);
+      molecular.moleculeNodeMat.opacity = 0.38 * molVis;
+      molecular.moleculeLineMat.opacity = 0.12 * molVis;
 
       molecular.glassOrbsGroup.rotation.y =
-        -elapsed * 0.08 + smoothMouse.x * 0.25;
-      molecular.glassOrbsGroup.position.y = Math.sin(elapsed * 0.45) * 0.18;
+        -elapsed * 0.08 + smoothMouse.x * 0.22;
+      molecular.glassOrbsGroup.position.y = Math.sin(elapsed * 0.45) * 0.16;
 
-      // Studio Mirror Floor + Water Ripple in Act 2 right under the 5 side-by-side bottles
+      // Subtle water ripple disc under the 5 side-by-side bottles in Act 2
       molecular.rippleMat.uniforms.uTime.value = elapsed;
-      molecular.rippleMat.uniforms.uOpacity.value = act2Weight * 0.85;
-      molecular.rippleMesh.position.set(0, -1.03, 0.1);
+      molecular.rippleMat.uniforms.uOpacity.value = act2Weight * 0.72;
+      molecular.rippleMesh.position.set(0, -0.95, 0.1);
       molecular.rippleMesh.visible = act2Weight > 0.03;
 
-      if (mirrorFloor) {
-        mirrorFloor.visible = act2Weight > 0.04;
-      }
-
-      // Vial choreography: Side-by-side 5-bottle lineup in Act 2!
       const sideBySideSpacing = isMobile ? 0.88 : 1.56;
       const heroOffsetX = isMobile ? 0 : 1.35;
       const wizardOffsetX = isMobile ? 0 : 1.55;
@@ -554,20 +517,18 @@ export function WebGLStage({
       vials.forEach((vial, idx) => {
         const isSelected = idx === currentActive;
         const isHovered = idx === hoveredIndex;
-
-        // Clean fixed horizontal slot (-2, -1, 0, +1, +2) so all 5 bottles stand side-by-side!
         const slot = idx - 2;
 
         // Act 1: Hero bottle
         const a1X = isSelected ? heroOffsetX : slot * 2.8;
         const a1Y = isSelected ? Math.sin(elapsed * 0.9) * 0.09 : -0.4;
         const a1Z = isSelected ? 0.5 : -14.0;
-        const a1Scale = isSelected ? 1.08 : 0.01;
+        const a1Scale = isSelected ? 1.08 : 0.001;
 
         // Act 2: ALL 5 BOTTLES SIDE-BY-SIDE in clear view!
         const a2X = slot * sideBySideSpacing;
         const a2Y =
-          (isSelected ? 0.62 : 0.42) + Math.sin(elapsed * 1.15 + idx * 0.9) * 0.05;
+          (isSelected ? 0.65 : 0.48) + Math.sin(elapsed * 1.15 + idx * 0.9) * 0.04;
         const a2Z = isSelected ? 0.65 : -Math.abs(slot) * 0.08;
         const a2Scale = isSelected
           ? isHovered
@@ -577,29 +538,29 @@ export function WebGLStage({
             ? 0.9
             : 0.84;
 
-        // Act 3: 3D-Reactive Wizard showcase bottle on the right
+        // Act 3: 3D-Reactive Wizard showcase bottle
         const a3WizX = isSelected ? wizardOffsetX : slot * 3.2;
         const a3WizY = isSelected ? Math.sin(elapsed * 1.0) * 0.08 : -1.5;
         const a3WizZ = isSelected ? 1.05 : -15.0;
-        const a3WizScale = isSelected ? 1.15 : 0.01;
+        const a3WizScale = isSelected ? 1.15 : 0.001;
 
         // Act 4: Macro Exploded-View inspection
         const a4MacroX = isSelected ? macroOffsetX : slot * 3.5;
         const a4MacroY = isSelected ? Math.sin(elapsed * 0.8) * 0.06 - 0.08 : -2.5;
         const a4MacroZ = isSelected ? 1.85 : -16.0;
-        const a4MacroScale = isSelected ? 1.2 : 0.01;
+        const a4MacroScale = isSelected ? 1.2 : 0.001;
 
-        // Act 5: Journal ambient accent
-        const a5X = isSelected ? -2.3 : slot * 3.4;
-        const a5Y = isSelected ? 0.25 : -3.5;
-        const a5Z = isSelected ? -3.5 : -18.0;
-        const a5Scale = isSelected ? 0.68 : 0.01;
+        // Act 5: Tuck vials cleanly out of the way so Health Journal cards stay spotless
+        const a5X = slot * 3.5;
+        const a5Y = -4.0;
+        const a5Z = -18.0;
+        const a5Scale = 0.001;
 
-        // Act 6: Finale emblem
+        // Act 6: Finale subtle emblem
         const a6X = isSelected ? 0 : slot * 3.0;
-        const a6Y = isSelected ? 1.3 : -4.0;
-        const a6Z = isSelected ? -2.4 : -18.0;
-        const a6Scale = isSelected ? 0.82 : 0.01;
+        const a6Y = isSelected ? 1.35 : -4.0;
+        const a6Z = isSelected ? -2.8 : -18.0;
+        const a6Scale = isSelected ? 0.72 : 0.001;
 
         const tx =
           a1X * w1 +
@@ -640,22 +601,24 @@ export function WebGLStage({
         vial.group.scale.setScalar(nextS);
         vial.group.visible = nextS > 0.03;
 
-        // Keep labels facing the user cleanly in Act 1 & Act 2; full 360° spin in Act 4 Macro!
         const spinAmount =
-          w1 * Math.sin(elapsed * 0.55) * 0.2 +
-          act2Weight * Math.sin(elapsed * 0.6 + idx * 0.8) * 0.14 +
-          act3WizWeight * Math.sin(elapsed * 0.7) * 0.25 +
+          w1 * Math.sin(elapsed * 0.55) * 0.16 +
+          act2Weight * Math.sin(elapsed * 0.6 + idx * 0.8) * 0.12 +
+          act3WizWeight * Math.sin(elapsed * 0.7) * 0.2 +
           act4MacroWeight * (elapsed * 0.45 + scroll * Math.PI * 3.0) +
           (act5JournalWeight + act6FinaleWeight) * elapsed * 0.3;
 
         const targetRotY = isSelected
-          ? spinAmount + smoothMouse.x * 0.25 + dragRotationOffset + flourishRef.current
+          ? spinAmount +
+            smoothMouse.x * 0.22 +
+            dragRotationOffset +
+            flourishRef.current
           : spinAmount;
         const targetRotZ = isSelected
-          ? Math.sin(scroll * Math.PI * 2) * 0.08 - 0.06 * act4MacroWeight
+          ? Math.sin(scroll * Math.PI * 2) * 0.06 - 0.05 * act4MacroWeight
           : 0;
         const targetRotX = isSelected
-          ? 0.04 + act4MacroWeight * 0.1 + smoothMouse.y * 0.1
+          ? 0.04 + act4MacroWeight * 0.1 + smoothMouse.y * 0.08
           : 0.03;
 
         vial.group.rotation.y = THREE.MathUtils.lerp(
@@ -674,7 +637,6 @@ export function WebGLStage({
           0.09
         );
 
-        // Act 4 Macro Exploded-View separation & reassembly
         const explodeAmount = isSelected ? act4MacroWeight : 0;
         vial.capGroup.position.y = THREE.MathUtils.lerp(
           vial.capGroup.position.y,
@@ -687,7 +649,6 @@ export function WebGLStage({
           0.09
         );
 
-        // Update Liquid Slosh Shader uniforms
         vial.liquidShaderMat.uniforms.uTime.value = elapsed;
         vial.liquidShaderMat.uniforms.uSlosh.value.set(
           isSelected ? sloshX : sloshX * 0.25,
@@ -695,7 +656,7 @@ export function WebGLStage({
         );
         vial.liquidShaderMat.uniforms.uIntensity.value = THREE.MathUtils.lerp(
           vial.liquidShaderMat.uniforms.uIntensity.value,
-          isSelected ? 0.96 + explodeAmount * 0.25 : 0.86,
+          isSelected ? 0.92 + explodeAmount * 0.2 : 0.85,
           0.08
         );
         if (isSelected && overrideColorsRef.current) {
@@ -780,10 +741,6 @@ export function WebGLStage({
       particleField.dispose();
       aurora.dispose();
       molecular.dispose();
-      if (mirrorFloor) {
-        mirrorFloor.dispose();
-      }
-      mirrorGeo?.dispose();
       portalGeoOuter.dispose();
       portalMatOuter.dispose();
       portalGeoInner.dispose();

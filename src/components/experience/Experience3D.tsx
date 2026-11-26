@@ -401,10 +401,10 @@ export function Experience3D() {
         </div>
       </header>
 
-      {/* Right Vertical 6-Chapter Navigator (2xl+ so it never clips) */}
+      {/* Right Vertical Minimalist Dot Navigator (label revealed on hover only so it never overlaps text) */}
       <nav
         aria-label="Sahne bölümleri"
-        className="hidden 2xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-3"
+        className="hidden xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-2.5"
       >
         {CHAPTERS.map((ch, idx) => {
           const isCurrent = activeChapter === idx;
@@ -412,22 +412,16 @@ export function Experience3D() {
             <a
               key={ch.id}
               href={`#${ch.id}`}
-              className="group flex items-center gap-2.5 py-0.5 cursor-pointer"
+              aria-label={`${ch.code} ${ch.label}`}
+              className="group flex items-center gap-2 py-0.5 cursor-pointer"
             >
-              <span
-                className={cn(
-                  "font-mono text-[10px] uppercase tracking-[0.16em] transition-all",
-                  isCurrent
-                    ? "text-[#0F2920] font-semibold opacity-100"
-                    : "text-[#466156] opacity-55 group-hover:opacity-100"
-                )}
-              >
+              <span className="pointer-events-none rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#0F2920] shadow-sm opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                 {ch.code} · {ch.label}
               </span>
               <span
                 className={cn(
                   "h-2 rounded-full transition-all duration-300",
-                  isCurrent ? "w-6" : "w-2 bg-[#0F2920]/25 group-hover:w-3.5"
+                  isCurrent ? "w-5" : "w-2 bg-[#0F2920]/25 group-hover:w-3.5"
                 )}
                 style={
                   isCurrent ? { backgroundColor: currentAccentHex } : undefined

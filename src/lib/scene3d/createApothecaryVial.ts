@@ -59,15 +59,15 @@ const LIQUID_FRAGMENT_SHADER = /* glsl */ `
   void main() {
     vec3 N = normalize(vNormal);
     vec3 V = normalize(vViewPos);
-    float fresnel = pow(1.0 - abs(dot(N, V)), 2.0);
-    float meniscus = smoothstep(0.76, 1.0, vHeightRatio);
+    float fresnel = pow(1.0 - abs(dot(N, V)), 2.2);
+    float meniscus = smoothstep(0.78, 1.0, vHeightRatio);
     float pulse = 0.94 + 0.06 * sin(uTime * 2.4);
 
-    vec3 baseCol = mix(uLiquidColor * 0.85, mix(uLiquidColor, vec3(1.0), 0.32), vHeightRatio);
-    vec3 rimCol = mix(uLiquidColor, vec3(1.0, 0.98, 0.9), 0.55);
+    vec3 baseCol = mix(uLiquidColor * 0.72, uLiquidColor * 1.15, vHeightRatio);
+    vec3 rimCol = mix(uLiquidColor, vec3(0.95, 0.92, 0.84), 0.38);
 
-    vec3 col = baseCol * uIntensity * pulse + rimCol * (fresnel * 0.85 + meniscus * 0.45);
-    float alpha = clamp(0.78 + fresnel * 0.18 + meniscus * 0.1, 0.0, 0.95);
+    vec3 col = baseCol * uIntensity * pulse + rimCol * (fresnel * 0.45 + meniscus * 0.25);
+    float alpha = clamp(0.82 + fresnel * 0.14, 0.0, 0.94);
 
     gl_FragColor = vec4(col, alpha);
   }
@@ -82,51 +82,50 @@ function createLabelTexture(config: VialConfig): THREE.CanvasTexture {
   if (ctx) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Bright porcelain ivory luxury apothecary label
+    // Rich deep botanical/espresso luxury label so text & gold borders read razor-sharp in daylight
     ctx.fillStyle = config.labelBgHex;
     ctx.fillRect(0, 26, canvas.width, canvas.height - 52);
 
-    // Crisp botanical frame
-    ctx.strokeStyle = config.accentHex;
+    ctx.strokeStyle = "#D4AF6A";
     ctx.lineWidth = 4;
     ctx.strokeRect(18, 44, canvas.width - 36, canvas.height - 88);
 
-    ctx.strokeStyle = "rgba(182, 141, 64, 0.55)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(246, 244, 238, 0.22)";
+    ctx.lineWidth = 1.5;
     ctx.strokeRect(32, 58, canvas.width - 64, canvas.height - 116);
 
     const cx = canvas.width / 2;
-    ctx.strokeStyle = config.accentHex;
+    ctx.strokeStyle = "#D4AF6A";
     ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(cx, 88);
-    ctx.lineTo(cx, 124);
-    ctx.moveTo(cx - 18, 106);
-    ctx.lineTo(cx + 18, 106);
+    ctx.moveTo(cx, 86);
+    ctx.lineTo(cx, 122);
+    ctx.moveTo(cx - 18, 104);
+    ctx.lineTo(cx + 18, 104);
     ctx.stroke();
 
-    ctx.fillStyle = config.accentHex;
-    ctx.font = "700 24px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillStyle = "#D4AF6A";
+    ctx.font = "600 24px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign = "center";
-    ctx.fillText(`HAYAL ECZANESİ  ·  NO. ${config.code}`, cx, 168);
+    ctx.fillText(`HAYAL ECZANESİ  ·  NO. ${config.code}`, cx, 166);
 
-    ctx.fillStyle = "#0F2920";
-    ctx.font = "600 68px Georgia, serif";
-    ctx.fillText(config.title, cx, 272);
+    ctx.fillStyle = "#F6F4EE";
+    ctx.font = "600 66px Georgia, serif";
+    ctx.fillText(config.title, cx, 268);
 
-    ctx.strokeStyle = "rgba(15, 41, 32, 0.18)";
+    ctx.strokeStyle = "rgba(246, 244, 238, 0.26)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(260, 310);
-    ctx.lineTo(canvas.width - 260, 310);
+    ctx.moveTo(260, 308);
+    ctx.lineTo(canvas.width - 260, 308);
     ctx.stroke();
 
-    ctx.fillStyle = "#3B574C";
-    ctx.font = "600 22px system-ui, -apple-system, sans-serif";
-    ctx.fillText(config.subtitle.toUpperCase(), cx, 366);
+    ctx.fillStyle = "rgba(246, 244, 238, 0.85)";
+    ctx.font = "500 22px system-ui, -apple-system, sans-serif";
+    ctx.fillText(config.subtitle.toUpperCase(), cx, 364);
 
-    ctx.fillStyle = "#B68D40";
-    ctx.font = "600 18px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillStyle = "#D4AF6A";
+    ctx.font = "500 18px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.fillText("YENİMAHALLE · ANKARA", cx, 412);
   }
 
@@ -135,6 +134,24 @@ function createLabelTexture(config: VialConfig): THREE.CanvasTexture {
   texture.anisotropy = 4;
   texture.needsUpdate = true;
   return texture;
+}
+
+function createContactShadowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 124);
+    grad.addColorStop(0, "rgba(15, 41, 32, 0.34)");
+    grad.addColorStop(0.55, "rgba(15, 41, 32, 0.12)");
+    grad.addColorStop(1, "rgba(15, 41, 32, 0.0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 256);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
 }
 
 export function createApothecaryVial(
@@ -152,7 +169,7 @@ export function createApothecaryVial(
   const materials: THREE.Material[] = [];
   const textures: THREE.Texture[] = [];
 
-  // 1. Bright crystal-clear pastel glass bottle
+  // 1. Jewel-toned translucent glass bottle (high-fashion Aesop/Diptyque feel)
   const outerProfile = [
     new THREE.Vector2(0.0, -1.25),
     new THREE.Vector2(0.48, -1.25),
@@ -171,18 +188,18 @@ export function createApothecaryVial(
 
   const glassMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(config.glassTint),
-    transmission: 0.9,
+    transmission: 0.78,
     opacity: 1,
     transparent: true,
-    roughness: 0.045,
-    metalness: 0.0,
-    ior: 1.5,
-    thickness: 0.95,
+    roughness: 0.06,
+    metalness: 0.02,
+    ior: 1.52,
+    thickness: 1.1,
     attenuationColor: new THREE.Color(config.glassTint),
-    attenuationDistance: 2.4,
+    attenuationDistance: 1.55,
     clearcoat: 1,
-    clearcoatRoughness: 0.04,
-    envMapIntensity: 1.45,
+    clearcoatRoughness: 0.05,
+    envMapIntensity: 1.1,
   });
   materials.push(glassMat);
 
@@ -190,7 +207,23 @@ export function createApothecaryVial(
   glassMesh.userData = { vialIndex: index };
   group.add(glassMesh);
 
-  // 2. Inner luminous serum core with GLSL Slosh Physics Shader
+  // 1b. Soft studio contact shadow underneath bottle
+  const shadowGeo = new THREE.PlaneGeometry(1.75, 1.75);
+  geometries.push(shadowGeo);
+  const shadowTex = createContactShadowTexture();
+  textures.push(shadowTex);
+  const shadowMat = new THREE.MeshBasicMaterial({
+    map: shadowTex,
+    transparent: true,
+    depthWrite: false,
+  });
+  materials.push(shadowMat);
+  const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+  shadowMesh.rotation.x = -Math.PI / 2;
+  shadowMesh.position.y = -1.32;
+  group.add(shadowMesh);
+
+  // 2. Inner serum core with GLSL Slosh Physics Shader
   const liquidProfile = [
     new THREE.Vector2(0.0, -1.12),
     new THREE.Vector2(0.45, -1.12),
@@ -212,7 +245,7 @@ export function createApothecaryVial(
       uSlosh: { value: new THREE.Vector2(0, 0) },
       uLiquidColor: { value: new THREE.Color(config.liquidHex) },
       uAccentColor: { value: new THREE.Color(config.accentHex) },
-      uIntensity: { value: 0.92 },
+      uIntensity: { value: 0.85 },
     },
   });
   materials.push(liquidShaderMat);
@@ -221,7 +254,7 @@ export function createApothecaryVial(
   liquidMesh.userData = { vialIndex: index };
   coreGroup.add(liquidMesh);
 
-  // 2b. Micro luminous serum bubbles inside coreGroup
+  // 2b. Micro bubbles inside serum
   const bubbleCount = 14;
   const bubblePositions = new Float32Array(bubbleCount * 3);
   for (let i = 0; i < bubbleCount; i++) {
@@ -238,10 +271,10 @@ export function createApothecaryVial(
   );
   geometries.push(bubbleGeo);
   const bubbleMat = new THREE.PointsMaterial({
-    color: new THREE.Color("#FFFFFF"),
-    size: 0.038,
+    color: new THREE.Color("#F6F4EE"),
+    size: 0.03,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.72,
     depthWrite: false,
   });
   materials.push(bubbleMat);
@@ -253,7 +286,7 @@ export function createApothecaryVial(
   coreGroup.add(serumAnchor);
   group.add(coreGroup);
 
-  // 3. Front-facing bright luxury apothecary label
+  // 3. Crisp luxury front label
   const labelGeo = new THREE.CylinderGeometry(
     0.587,
     0.587,
@@ -270,7 +303,7 @@ export function createApothecaryVial(
   const labelMat = new THREE.MeshStandardMaterial({
     map: labelTex,
     transparent: true,
-    roughness: 0.35,
+    roughness: 0.48,
     metalness: 0.08,
     side: THREE.FrontSide,
   });
@@ -285,14 +318,14 @@ export function createApothecaryVial(
   labelAnchor.position.set(-0.58, -0.22, 0.32);
   group.add(labelAnchor);
 
-  // 4. Cap assembly (warm champagne brass collar + clean ivory-matte dropper bulb)
+  // 4. Cap assembly (brushed brass collar + matte dark espresso/obsidian dropper bulb)
   const collarGeo = new THREE.CylinderGeometry(0.285, 0.285, 0.22, 48);
   geometries.push(collarGeo);
   const brassMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color("#D8B878"),
-    metalness: 0.88,
-    roughness: 0.22,
-    envMapIntensity: 1.5,
+    color: new THREE.Color("#C9A35B"),
+    metalness: 0.86,
+    roughness: 0.24,
+    envMapIntensity: 1.15,
   });
   materials.push(brassMat);
 
@@ -304,9 +337,9 @@ export function createApothecaryVial(
   const knurlGeo = new THREE.CylinderGeometry(0.296, 0.296, 0.08, 32, 1, false);
   geometries.push(knurlGeo);
   const knurlMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color("#E7CE99"),
-    metalness: 0.9,
-    roughness: 0.28,
+    color: new THREE.Color("#D6B574"),
+    metalness: 0.88,
+    roughness: 0.3,
     flatShading: true,
   });
   materials.push(knurlMat);
@@ -332,9 +365,9 @@ export function createApothecaryVial(
   const bulbGeo = new THREE.LatheGeometry(bulbProfile, 40);
   geometries.push(bulbGeo);
   const bulbMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color("#F4F1EA"),
-    roughness: 0.42,
-    metalness: 0.05,
+    color: new THREE.Color("#1B2420"),
+    roughness: 0.55,
+    metalness: 0.08,
   });
   materials.push(bulbMat);
 
@@ -352,8 +385,8 @@ export function createApothecaryVial(
   geometries.push(pipetteGeo);
   const pipetteMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color("#FFFFFF"),
-    transmission: 0.92,
-    roughness: 0.05,
+    transmission: 0.9,
+    roughness: 0.06,
     ior: 1.48,
     transparent: true,
     opacity: 0.85,
@@ -369,8 +402,8 @@ export function createApothecaryVial(
   const dropMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(config.liquidHex),
     emissive: new THREE.Color(config.liquidHex),
-    emissiveIntensity: 0.65,
-    roughness: 0.1,
+    emissiveIntensity: 0.4,
+    roughness: 0.12,
   });
   materials.push(dropMat);
   const dropMesh = new THREE.Mesh(dropGeo, dropMat);
@@ -378,13 +411,13 @@ export function createApothecaryVial(
   pipetteGroup.add(dropMesh);
   group.add(pipetteGroup);
 
-  // 6. Subtle accent orbital ring
+  // 6. Accent orbital ring
   const ringGeo = new THREE.TorusGeometry(0.94, 0.008, 16, 96);
   geometries.push(ringGeo);
   const ringMat = new THREE.MeshBasicMaterial({
     color: new THREE.Color(config.accentHex),
     transparent: true,
-    opacity: 0.25,
+    opacity: 0.3,
   });
   materials.push(ringMat);
 
@@ -393,7 +426,7 @@ export function createApothecaryVial(
   ringMesh.position.y = -0.15;
   group.add(ringMesh);
 
-  // 7. Invisible hit target for raycasting
+  // 7. Invisible hit target
   const hitGeo = new THREE.CylinderGeometry(0.76, 0.76, 3.08, 16);
   geometries.push(hitGeo);
   const hitMat = new THREE.MeshBasicMaterial({

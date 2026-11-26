@@ -57,39 +57,36 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec2 uv = vUv;
     vec2 centered = uv - 0.5;
 
-    // Bright sunlit watercolor & morning mist ribbons
-    vec2 flowUv = uv * 2.1 + vec2(uTime * 0.03 + uScroll * 0.75, -uTime * 0.02);
-    flowUv += uMouse * 0.12;
+    // Gentle architectural travertine & morning light gradient (never overblown white)
+    vec2 flowUv = uv * 2.1 + vec2(uTime * 0.025 + uScroll * 0.65, -uTime * 0.018);
+    flowUv += uMouse * 0.1;
 
     float n1 = fbm(flowUv);
-    float n2 = fbm(flowUv * 1.4 - vec2(n1 * 0.7, uTime * 0.035));
-    float ribbon = smoothstep(0.26, 0.86, n2);
+    float n2 = fbm(flowUv * 1.35 - vec2(n1 * 0.6, uTime * 0.03));
+    float ribbon = smoothstep(0.28, 0.88, n2);
 
-    // Interactive 10-point botanical light trail
     float vaporTrail = 0.0;
     for (int i = 0; i < 10; i++) {
       float fi = float(i);
       vec2 pt = uTrail[i] * 0.5 + 0.5;
       float d = length((uv - pt) * vec2(1.6, 1.0));
-      float falloff = smoothstep(0.24 - fi * 0.015, 0.0, d);
-      vaporTrail += falloff * (1.0 - fi / 10.0) * 0.24;
+      float falloff = smoothstep(0.22 - fi * 0.014, 0.0, d);
+      vaporTrail += falloff * (1.0 - fi / 10.0) * 0.16;
     }
-    vaporTrail *= (0.65 + n1 * 0.6) * uTrailStrength;
+    vaporTrail *= (0.6 + n1 * 0.6) * uTrailStrength;
 
-    // Warm sunlit halo in upper sky
-    float sunGlow = smoothstep(0.95, 0.0, length(uv - vec2(0.68 + uMouse.x * 0.08, 0.82 + uMouse.y * 0.05)));
+    float upperGlow = smoothstep(0.95, 0.05, length(uv - vec2(0.6 + uMouse.x * 0.06, 0.85)));
 
-    vec3 lightWash = mix(uBgColor, vec3(1.0, 0.995, 0.985), 0.58);
-    vec3 pastelTint = mix(uBgColor, uLiquidColor, 0.18);
+    vec3 warmCream = mix(uBgColor, vec3(0.96, 0.945, 0.91), 0.38);
+    vec3 softTint = mix(uBgColor, uLiquidColor, 0.11);
 
-    vec3 col = mix(uBgColor, pastelTint, ribbon * 0.52);
-    col = mix(col, lightWash, sunGlow * 0.45);
-    col = mix(col, mix(uLiquidColor, vec3(0.98, 0.95, 0.86), 0.55), vaporTrail * 0.42);
+    vec3 col = mix(uBgColor, softTint, ribbon * 0.42);
+    col = mix(col, warmCream, upperGlow * 0.35);
+    col = mix(col, mix(uBgColor, uLiquidColor, 0.22), vaporTrail * 0.38);
 
-    // Gentle soft edge depth (keeps studio bright & airy)
-    float edgeDist = length(centered * vec2(1.05, 0.95));
-    float softEdge = smoothstep(0.98, 0.3, edgeDist);
-    col = mix(uBgColor * 0.94, col, softEdge);
+    // Subtle studio floor gradient at the bottom for grounded bottles
+    float floorGrad = smoothstep(0.32, 0.0, uv.y);
+    col = mix(col, uBgColor * 0.9, floorGrad * 0.45);
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -106,12 +103,12 @@ export function createAuroraBackdrop(): AuroraBackdropHandle {
     uniforms: {
       uTime: { value: 0 },
       uScroll: { value: 0 },
-      uTrailStrength: { value: 0.7 },
+      uTrailStrength: { value: 0.65 },
       uMouse: { value: new THREE.Vector2(0, 0) },
       uTrail: { value: trail },
-      uBgColor: { value: new THREE.Color("#EDF4F0") },
-      uAccentColor: { value: new THREE.Color("#0F5132") },
-      uLiquidColor: { value: new THREE.Color("#10B981") },
+      uBgColor: { value: new THREE.Color("#E7ECE8") },
+      uAccentColor: { value: new THREE.Color("#0F4C36") },
+      uLiquidColor: { value: new THREE.Color("#158058") },
     },
   });
 
