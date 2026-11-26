@@ -57,15 +57,15 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec2 uv = vUv;
     vec2 centered = uv - 0.5;
 
-    // Flowing organic silk waves reactive to time, scroll & cursor
-    vec2 flowUv = uv * 2.4 + vec2(uTime * 0.035 + uScroll * 0.85, -uTime * 0.025);
-    flowUv += uMouse * 0.14;
+    // Bright sunlit watercolor & morning mist ribbons
+    vec2 flowUv = uv * 2.1 + vec2(uTime * 0.03 + uScroll * 0.75, -uTime * 0.02);
+    flowUv += uMouse * 0.12;
 
     float n1 = fbm(flowUv);
-    float n2 = fbm(flowUv * 1.45 - vec2(n1 * 0.8, uTime * 0.04));
-    float ribbon = smoothstep(0.28, 0.86, n2);
+    float n2 = fbm(flowUv * 1.4 - vec2(n1 * 0.7, uTime * 0.035));
+    float ribbon = smoothstep(0.26, 0.86, n2);
 
-    // Interactive 10-point botanical vapor ink trail
+    // Interactive 10-point botanical light trail
     float vaporTrail = 0.0;
     for (int i = 0; i < 10; i++) {
       float fi = float(i);
@@ -74,25 +74,29 @@ const FRAGMENT_SHADER = /* glsl */ `
       float falloff = smoothstep(0.24 - fi * 0.015, 0.0, d);
       vaporTrail += falloff * (1.0 - fi / 10.0) * 0.24;
     }
-    vaporTrail *= (0.65 + n1 * 0.7) * uTrailStrength;
+    vaporTrail *= (0.65 + n1 * 0.6) * uTrailStrength;
 
-    float cursorGlow = smoothstep(0.55, 0.0, length(centered - uMouse * 0.18));
+    // Warm sunlit halo in upper sky
+    float sunGlow = smoothstep(0.95, 0.0, length(uv - vec2(0.68 + uMouse.x * 0.08, 0.82 + uMouse.y * 0.05)));
 
-    vec3 col = uBgColor;
-    col = mix(col, uLiquidColor * 0.3 + uBgColor * 0.7, ribbon * 0.78);
-    col += uAccentColor * (pow(ribbon, 2.4) * 0.14 + cursorGlow * 0.07);
-    col += mix(uLiquidColor, uAccentColor, 0.55) * vaporTrail * 0.48;
+    vec3 lightWash = mix(uBgColor, vec3(1.0, 0.995, 0.985), 0.58);
+    vec3 pastelTint = mix(uBgColor, uLiquidColor, 0.18);
 
-    float distFromCenter = length(centered * vec2(1.15, 1.0));
-    float vignette = smoothstep(0.95, 0.22, distFromCenter);
-    col *= mix(0.45, 1.05, vignette);
+    vec3 col = mix(uBgColor, pastelTint, ribbon * 0.52);
+    col = mix(col, lightWash, sunGlow * 0.45);
+    col = mix(col, mix(uLiquidColor, vec3(0.98, 0.95, 0.86), 0.55), vaporTrail * 0.42);
+
+    // Gentle soft edge depth (keeps studio bright & airy)
+    float edgeDist = length(centered * vec2(1.05, 0.95));
+    float softEdge = smoothstep(0.98, 0.3, edgeDist);
+    col = mix(uBgColor * 0.94, col, softEdge);
 
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
 export function createAuroraBackdrop(): AuroraBackdropHandle {
-  const geometry = new THREE.PlaneGeometry(50, 30, 1, 1);
+  const geometry = new THREE.PlaneGeometry(52, 32, 1, 1);
   const trail = Array.from({ length: 10 }, () => new THREE.Vector2(0, 0));
 
   const material = new THREE.ShaderMaterial({
@@ -102,11 +106,11 @@ export function createAuroraBackdrop(): AuroraBackdropHandle {
     uniforms: {
       uTime: { value: 0 },
       uScroll: { value: 0 },
-      uTrailStrength: { value: 0.6 },
+      uTrailStrength: { value: 0.7 },
       uMouse: { value: new THREE.Vector2(0, 0) },
       uTrail: { value: trail },
-      uBgColor: { value: new THREE.Color("#061410") },
-      uAccentColor: { value: new THREE.Color("#C6A769") },
+      uBgColor: { value: new THREE.Color("#EDF4F0") },
+      uAccentColor: { value: new THREE.Color("#0F5132") },
       uLiquidColor: { value: new THREE.Color("#10B981") },
     },
   });

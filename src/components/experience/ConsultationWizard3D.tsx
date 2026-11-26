@@ -29,8 +29,8 @@ const STEP_1_FOCUS: WizardOption[] = [
     hint: "Nem dengesi, hassasiyet ve leke/güneş koruması",
     vialIndex: 0,
     palette: {
-      bgHex: "#061410",
-      accentHex: "#C6A769",
+      bgHex: "#EDF4F0",
+      accentHex: "#0F5132",
       liquidHex: "#10B981",
     },
   },
@@ -40,8 +40,8 @@ const STEP_1_FOCUS: WizardOption[] = [
     hint: "Yenidoğan hassasiyeti, pişik ve gebelik dönemi",
     vialIndex: 1,
     palette: {
-      bgHex: "#160F0B",
-      accentHex: "#E8C39E",
+      bgHex: "#F7EFE8",
+      accentHex: "#9A5B25",
       liquidHex: "#F59E0B",
     },
   },
@@ -51,9 +51,9 @@ const STEP_1_FOCUS: WizardOption[] = [
     hint: "Vitamin/mineral zamanlaması ve fitoterapi uyumu",
     vialIndex: 3,
     palette: {
-      bgHex: "#08170F",
-      accentHex: "#86EFAC",
-      liquidHex: "#34D399",
+      bgHex: "#EEF5EC",
+      accentHex: "#166534",
+      liquidHex: "#22C55E",
     },
   },
   {
@@ -62,9 +62,9 @@ const STEP_1_FOCUS: WizardOption[] = [
     hint: "Majistral formülasyon ve ölçüm cihazı eğitimi",
     vialIndex: 2,
     palette: {
-      bgHex: "#07101C",
-      accentHex: "#7DD3FC",
-      liquidHex: "#38BDF8",
+      bgHex: "#EBF3F8",
+      accentHex: "#0C4A6E",
+      liquidHex: "#0EA5E9",
     },
   },
 ];
@@ -174,7 +174,7 @@ export function ConsultationWizard3D({
       <div className="mx-auto w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div
           data-ui-interactive
-          className="lg:col-span-6 pointer-events-auto rounded-[2rem] border border-[#F7F5F0]/16 bg-[#061410]/78 p-6 sm:p-9 backdrop-blur-2xl shadow-[0_30px_80px_-22px_rgba(0,0,0,0.75)] space-y-6"
+          className="lg:col-span-6 pointer-events-auto rounded-[2rem] border border-[#0F2920]/12 bg-white/80 p-6 sm:p-9 backdrop-blur-2xl shadow-[0_24px_70px_-22px_rgba(15,41,32,0.16)] space-y-6 text-[#0F2920]"
         >
           <div className="flex items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em]">
@@ -183,31 +183,30 @@ export function ConsultationWizard3D({
                 03 · 3D Tepkili Danışmanlık Sihirbazı
               </span>
             </div>
-            <span className="font-mono text-xs text-[#8DA698]">
+            <span className="font-mono text-xs text-[#466156]">
               {step < 3 ? `Adım 0${step + 1} / 03` : "Profil Hazır"}
             </span>
           </div>
 
           <div className="space-y-1.5">
-            <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#F7F5F0] leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#0F2920] leading-tight">
               İhtiyacınızı Seçin,
               <span className="italic" style={{ color: accentHex }}>
                 {" "}
                 3D Sahne Yanıt Versin.
               </span>
             </h2>
-            <p className="text-xs sm:text-sm text-[#F7F5F0]/70">
+            <p className="text-xs sm:text-sm text-[#466156]">
               Seçimlerinize göre sağdaki 3D cam formülasyon canlı renklenir;
               sonunda eczacımıza iletebileceğiniz bilgilendirme özeti oluşur.
             </p>
           </div>
 
-          {/* Step progress bar */}
           <div className="grid grid-cols-3 gap-2">
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
-                className="h-1 rounded-full bg-[#F7F5F0]/12 overflow-hidden"
+                className="h-1.5 rounded-full bg-[#0F2920]/10 overflow-hidden"
               >
                 <div
                   className="h-full transition-all duration-500"
@@ -230,7 +229,7 @@ export function ConsultationWizard3D({
                 transition={{ duration: 0.25 }}
                 className="space-y-3"
               >
-                <p className="text-sm font-medium text-[#F7F5F0]">
+                <p className="text-sm font-medium text-[#0F2920]">
                   1. Hangi alanda eczacı rehberliği arıyorsunuz?
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -239,12 +238,12 @@ export function ConsultationWizard3D({
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectFocus(opt)}
-                      className="group text-left rounded-2xl border border-[#F7F5F0]/14 bg-[#091F18]/65 p-4 transition-all hover:border-[#C6A769] hover:bg-[#091F18] cursor-pointer"
+                      className="group text-left rounded-2xl border border-[#0F2920]/12 bg-[#F7F9F7]/90 p-4 transition-all hover:border-[#0F5132] hover:bg-white cursor-pointer"
                     >
-                      <p className="font-serif text-lg font-medium text-[#F7F5F0] group-hover:text-[#C6A769] transition-colors">
+                      <p className="font-serif text-lg font-semibold text-[#0F2920] group-hover:text-[#0F5132] transition-colors">
                         {opt.label}
                       </p>
-                      <p className="mt-1 text-xs text-[#8DA698] leading-relaxed">
+                      <p className="mt-1 text-xs text-[#466156] leading-relaxed">
                         {opt.hint}
                       </p>
                     </button>
@@ -262,7 +261,7 @@ export function ConsultationWizard3D({
                 transition={{ duration: 0.25 }}
                 className="space-y-3"
               >
-                <p className="text-sm font-medium text-[#F7F5F0]">
+                <p className="text-sm font-medium text-[#0F2920]">
                   2. Günlük koşulunuzu en iyi hangisi anlatıyor?
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -271,12 +270,12 @@ export function ConsultationWizard3D({
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectContext(opt)}
-                      className="group text-left rounded-2xl border border-[#F7F5F0]/14 bg-[#091F18]/65 p-4 transition-all hover:border-[#C6A769] hover:bg-[#091F18] cursor-pointer"
+                      className="group text-left rounded-2xl border border-[#0F2920]/12 bg-[#F7F9F7]/90 p-4 transition-all hover:border-[#0F5132] hover:bg-white cursor-pointer"
                     >
-                      <p className="font-serif text-lg font-medium text-[#F7F5F0] group-hover:text-[#C6A769] transition-colors">
+                      <p className="font-serif text-lg font-semibold text-[#0F2920] group-hover:text-[#0F5132] transition-colors">
                         {opt.label}
                       </p>
-                      <p className="mt-1 text-xs text-[#8DA698] leading-relaxed">
+                      <p className="mt-1 text-xs text-[#466156] leading-relaxed">
                         {opt.hint}
                       </p>
                     </button>
@@ -294,7 +293,7 @@ export function ConsultationWizard3D({
                 transition={{ duration: 0.25 }}
                 className="space-y-3"
               >
-                <p className="text-sm font-medium text-[#F7F5F0]">
+                <p className="text-sm font-medium text-[#0F2920]">
                   3. Öncelikli beklentiniz nedir?
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -303,12 +302,12 @@ export function ConsultationWizard3D({
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectGoal(opt)}
-                      className="group text-left rounded-2xl border border-[#F7F5F0]/14 bg-[#091F18]/65 p-4 transition-all hover:border-[#C6A769] hover:bg-[#091F18] cursor-pointer flex items-center justify-between gap-2"
+                      className="group text-left rounded-2xl border border-[#0F2920]/12 bg-[#F7F9F7]/90 p-4 transition-all hover:border-[#0F5132] hover:bg-white cursor-pointer flex items-center justify-between gap-2"
                     >
-                      <span className="font-serif text-lg font-medium text-[#F7F5F0] group-hover:text-[#C6A769] transition-colors">
+                      <span className="font-serif text-lg font-semibold text-[#0F2920] group-hover:text-[#0F5132] transition-colors">
                         {opt.label}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-[#C6A769] shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-[#0F5132] shrink-0" />
                     </button>
                   ))}
                 </div>
@@ -324,19 +323,22 @@ export function ConsultationWizard3D({
                 transition={{ duration: 0.25 }}
                 className="space-y-5"
               >
-                <div className="rounded-2xl border border-[#C6A769]/35 bg-[#091F18]/75 p-5 space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#C6A769]">
+                <div className="rounded-2xl border border-[#0F5132]/20 bg-[#EDF4F0]/90 p-5 space-y-3">
+                  <div
+                    className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em]"
+                    style={{ color: accentHex }}
+                  >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Önerilen Danışmanlık Odakları: {linkedVial.title}</span>
                   </div>
-                  <p className="text-sm text-[#F7F5F0]/90 leading-relaxed">
+                  <p className="text-sm text-[#0F2920] leading-relaxed">
                     {goalOpt?.guidance}
                   </p>
-                  <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-mono text-[#8DA698]">
-                    <span className="rounded-full border border-[#F7F5F0]/12 px-2.5 py-1">
+                  <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-mono text-[#466156]">
+                    <span className="rounded-full border border-[#0F2920]/12 bg-white/80 px-2.5 py-1">
                       {focusOpt?.label}
                     </span>
-                    <span className="rounded-full border border-[#F7F5F0]/12 px-2.5 py-1">
+                    <span className="rounded-full border border-[#0F2920]/12 bg-white/80 px-2.5 py-1">
                       {contextOpt?.label}
                     </span>
                   </div>
@@ -348,7 +350,7 @@ export function ConsultationWizard3D({
                       href={buildWhatsappHref(whatsappSummary)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs sm:text-sm font-semibold text-[#091F18]"
+                      className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs sm:text-sm font-semibold text-white shadow-md"
                       style={{ backgroundColor: accentHex }}
                     >
                       <MessageCircle className="w-4 h-4" />
@@ -358,7 +360,7 @@ export function ConsultationWizard3D({
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#F7F5F0]/20 px-4 py-3 text-xs font-mono text-[#F7F5F0]/80 hover:border-[#C6A769] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#0F2920]/18 bg-white/70 px-4 py-3 text-xs font-mono text-[#0F2920] hover:border-[#0F5132] cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Baştan Seç</span>
@@ -368,7 +370,7 @@ export function ConsultationWizard3D({
             )}
           </AnimatePresence>
 
-          <p className="text-[11px] text-[#8DA698]/85 border-t border-[#F7F5F0]/10 pt-3">
+          <p className="text-[11px] text-[#466156] border-t border-[#0F2920]/10 pt-3">
             6197 sayılı kanun kapsamında yalnızca genel eczacı bilgilendirmesi
             içindir; tıbbi tanı veya ilaç satışı içermez.
           </p>

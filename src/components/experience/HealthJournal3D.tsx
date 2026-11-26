@@ -50,8 +50,8 @@ function SpotlightGuideCard({
       onMouseLeave={() => setSpot((s) => ({ ...s, active: false }))}
       className={
         horizontalMode
-          ? "group relative shrink-0 w-[76vw] max-w-[680px] overflow-hidden rounded-[2rem] border border-[#F7F5F0]/16 bg-[#061410]/80 backdrop-blur-xl transition-colors duration-400 hover:border-[#C6A769]/55"
-          : "group relative overflow-hidden rounded-[1.75rem] border border-[#F7F5F0]/14 bg-[#061410]/76 backdrop-blur-xl transition-all duration-400 hover:border-[#C6A769]/50"
+          ? "group relative shrink-0 w-[76vw] max-w-[680px] overflow-hidden rounded-[2rem] border border-[#0F2920]/12 bg-white/85 backdrop-blur-xl shadow-[0_24px_60px_-24px_rgba(15,41,32,0.16)] transition-colors duration-400 hover:border-[#0F5132]/40"
+          : "group relative overflow-hidden rounded-[1.75rem] border border-[#0F2920]/12 bg-white/85 backdrop-blur-xl shadow-[0_18px_45px_-22px_rgba(15,41,32,0.14)] transition-all duration-400 hover:border-[#0F5132]/40"
       }
     >
       <div
@@ -59,7 +59,7 @@ function SpotlightGuideCard({
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"
         style={{
           opacity: spot.active ? 1 : 0,
-          background: `radial-gradient(420px circle at ${spot.x}% ${spot.y}%, rgba(198, 167, 105, 0.14), transparent 65%)`,
+          background: `radial-gradient(420px circle at ${spot.x}% ${spot.y}%, rgba(182, 141, 64, 0.14), transparent 65%)`,
         }}
       />
 
@@ -69,41 +69,44 @@ function SpotlightGuideCard({
             src={imageSrc}
             alt={article.title}
             fill
-            className="journal-parallax-img object-cover scale-110 transition-transform duration-700 group-hover:scale-105"
+            className="object-cover scale-105 transition-transform duration-700 group-hover:scale-100"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-[#061410]/20 to-[#061410]/85"
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-white/85"
           />
         </div>
 
-        <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5">
+        <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5 text-[#0F2920]">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
-              <span style={{ color: accentHex }}>{article.category}</span>
-              <span className="inline-flex items-center gap-1 text-[#8DA698]">
+              <span className="font-semibold" style={{ color: accentHex }}>
+                {article.category}
+              </span>
+              <span className="inline-flex items-center gap-1 text-[#466156]">
                 <Clock className="w-3 h-3" />
                 {article.readTime}
               </span>
             </div>
 
-            <h3 className="font-serif text-2xl sm:text-3xl font-medium text-[#F7F5F0] leading-snug">
+            <h3 className="font-serif text-2xl sm:text-3xl font-medium text-[#0F2920] leading-snug">
               {article.title}
             </h3>
 
-            <p className="text-xs sm:text-sm leading-relaxed text-[#F7F5F0]/72">
+            <p className="text-xs sm:text-sm leading-relaxed text-[#466156]">
               {article.summary}
             </p>
           </div>
 
-          <div className="pt-3 border-t border-[#F7F5F0]/10 flex items-center justify-between">
-            <span className="text-[11px] font-mono text-[#8DA698]">
+          <div className="pt-3 border-t border-[#0F2920]/10 flex items-center justify-between">
+            <span className="text-[11px] font-mono text-[#466156]">
               {article.season}
             </span>
             <button
               type="button"
               onClick={() => onOpen(article)}
-              className="inline-flex items-center gap-2 rounded-full border border-[#F7F5F0]/22 bg-[#F7F5F0]/8 px-4 py-2 text-xs font-medium text-[#F7F5F0] hover:bg-[#C6A769] hover:text-[#091F18] hover:border-[#C6A769] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white transition-transform hover:scale-[1.02] cursor-pointer"
+              style={{ backgroundColor: accentHex }}
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>Rehberi Oku</span>
@@ -182,7 +185,7 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
             >
               05 · Mevsimsel Sağlık Rehberi
             </span>
-            <h2 className="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.05] font-medium text-[#F7F5F0]">
+            <h2 className="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.05] font-medium text-[#0F2920]">
               Bilimsel
               <span className="italic" style={{ color: accentHex }}>
                 {" "}
@@ -190,14 +193,13 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
               </span>
             </h2>
           </div>
-          <p className="max-w-md text-xs sm:text-sm text-[#F7F5F0]/72 leading-relaxed">
+          <p className="max-w-md text-xs sm:text-sm text-[#466156] leading-relaxed">
             Ankara iklimine uygun cilt bariyerinden takviye zamanlamasına kadar
             özel rehberler. Masaüstünde aşağı kaydırdıkça yatay sinema şeridi
             akar.
           </p>
         </div>
 
-        {/* Desktop GSAP Horizontal Pinned Track */}
         <div ref={trackRef} className="hidden lg:flex items-stretch gap-7 pr-24">
           {PHARMACY_DATA.healthGuides.map((article, idx) => (
             <SpotlightGuideCard
@@ -211,7 +213,6 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
           ))}
         </div>
 
-        {/* Mobile / Tablet Clean Vertical Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:hidden">
           {PHARMACY_DATA.healthGuides.map((article, idx) => (
             <SpotlightGuideCard
@@ -225,7 +226,7 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
         </div>
       </div>
 
-      {/* Dark Frosted Glass Reading Modal */}
+      {/* Bright Frosted Ivory Reading Modal */}
       <AnimatePresence>
         {selected && (
           <motion.div
@@ -236,7 +237,7 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelected(null)}
-            className="fixed inset-0 z-[65] flex items-center justify-center bg-[#040D0A]/78 backdrop-blur-lg p-4 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-[65] flex items-center justify-center bg-[#0F2920]/45 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
           >
             <motion.div
               initial={{ opacity: 0, y: 24, scale: 0.97 }}
@@ -244,13 +245,13 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
               exit={{ opacity: 0, y: 14, scale: 0.98 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-[2rem] border border-[#F7F5F0]/18 bg-[#091F18] p-6 sm:p-10 text-[#F7F5F0] shadow-2xl"
+              className="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-[2rem] border border-[#0F2920]/12 bg-[#FAFBF9] p-6 sm:p-10 text-[#0F2920] shadow-2xl"
             >
               <button
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label="Rehberi kapat"
-                className="sticky top-0 float-right inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F7F5F0]/20 bg-[#061410] text-[#F7F5F0] hover:bg-[#C6A769] hover:text-[#091F18] transition-colors cursor-pointer"
+                className="sticky top-0 float-right inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#0F2920]/15 bg-[#EDF4F0] text-[#0F2920] hover:bg-[#0F5132] hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -258,12 +259,12 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
               <div className="space-y-6 pr-2">
                 <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono uppercase tracking-[0.14em]">
                   <span
-                    className="rounded-full px-3 py-1 text-[#091F18] font-semibold"
+                    className="rounded-full px-3 py-1 text-white font-semibold"
                     style={{ backgroundColor: accentHex }}
                   >
                     {selected.category}
                   </span>
-                  <span className="text-[#8DA698]">
+                  <span className="text-[#466156]">
                     {selected.season} · {selected.readTime}
                   </span>
                 </div>
@@ -275,21 +276,21 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
                   {selected.title}
                 </h3>
 
-                <p className="text-sm sm:text-base leading-relaxed text-[#F7F5F0]/80">
+                <p className="text-sm sm:text-base leading-relaxed text-[#466156]">
                   {selected.summary}
                 </p>
 
-                <div className="rounded-2xl border border-[#F7F5F0]/14 bg-[#061410]/70 p-5 space-y-3">
-                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#C6A769]">
+                <div className="rounded-2xl border border-[#0F2920]/10 bg-[#EDF4F0] p-5 space-y-3">
+                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#0F5132]">
                     Hızlı Özet
                   </p>
                   <ul className="space-y-2">
                     {selected.keyTakeaways.map((tip) => (
                       <li
                         key={tip}
-                        className="flex items-start gap-2.5 text-sm text-[#F7F5F0]/90"
+                        className="flex items-start gap-2.5 text-sm text-[#0F2920]"
                       >
-                        <Check className="w-4 h-4 text-[#C6A769] shrink-0 mt-0.5" />
+                        <Check className="w-4 h-4 text-[#0F5132] shrink-0 mt-0.5" />
                         <span>{tip}</span>
                       </li>
                     ))}
@@ -299,27 +300,27 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
                 <div className="space-y-5">
                   {selected.sections.map((sec) => (
                     <div key={sec.heading} className="space-y-1.5">
-                      <h4 className="font-serif text-2xl font-medium text-[#F7F5F0]">
+                      <h4 className="font-serif text-2xl font-medium text-[#0F2920]">
                         {sec.heading}
                       </h4>
-                      <p className="text-sm sm:text-base leading-relaxed text-[#F7F5F0]/75">
+                      <p className="text-sm sm:text-base leading-relaxed text-[#466156]">
                         {sec.body}
                       </p>
                     </div>
                   ))}
                 </div>
 
-                <div className="rounded-2xl border border-[#C6A769]/30 bg-[#061410]/85 p-5 space-y-1.5">
-                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#C6A769]">
+                <div className="rounded-2xl border border-[#B68D40]/35 bg-[#F8F5EE] p-5 space-y-1.5">
+                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#9A5B25]">
                     Eczacı Notu
                   </p>
-                  <p className="text-sm leading-relaxed text-[#F7F5F0]/90">
+                  <p className="text-sm leading-relaxed text-[#0F2920]">
                     {selected.pharmacistTip}
                   </p>
                 </div>
 
-                <div className="flex items-start gap-2.5 rounded-xl border border-[#F7F5F0]/12 bg-[#061410]/55 p-4 text-xs text-[#8DA698] leading-relaxed">
-                  <Info className="w-4 h-4 text-[#C6A769] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 rounded-xl border border-[#0F2920]/10 bg-[#EDF4F0]/70 p-4 text-xs text-[#466156] leading-relaxed">
+                  <Info className="w-4 h-4 text-[#0F5132] shrink-0 mt-0.5" />
                   <p>
                     Bu içerik yalnızca genel sağlık okuryazarlığı amacıyla
                     hazırlanmıştır; tıbbi tanı veya tedavi yerine geçmez.
@@ -333,7 +334,7 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#091F18]"
+                    className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white"
                     style={{ backgroundColor: accentHex }}
                   >
                     <span>Konuyu Eczacımıza Sor</span>
@@ -342,7 +343,7 @@ export function HealthJournal3D({ accentHex }: { accentHex: string }) {
                   <button
                     type="button"
                     onClick={() => setSelected(null)}
-                    className="rounded-full border border-[#F7F5F0]/22 px-5 py-2.5 text-sm text-[#F7F5F0] hover:bg-[#F7F5F0]/10 cursor-pointer"
+                    className="rounded-full border border-[#0F2920]/20 px-5 py-2.5 text-sm text-[#0F2920] hover:bg-[#EDF4F0] cursor-pointer"
                   >
                     Kapat
                   </button>

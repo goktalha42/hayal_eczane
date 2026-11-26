@@ -164,17 +164,6 @@ export function Experience3D() {
         },
       });
 
-      gsap.to(".kinetic-band", {
-        xPercent: -24,
-        ease: "none",
-        scrollTrigger: {
-          trigger: "#act-2",
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-
       gsap.utils.toArray<HTMLElement>(".anatomy-card").forEach((card) => {
         gsap.fromTo(
           card,
@@ -256,15 +245,14 @@ export function Experience3D() {
     <div
       ref={rootRef}
       className={cn(
-        "relative min-h-screen text-[#F7F5F0] selection:bg-[#C6A769] selection:text-[#091F18]",
+        "relative min-h-screen text-[#0F2920] selection:bg-[#0F5132] selection:text-white",
         webglFallback
-          ? "bg-gradient-to-b from-[#061410] via-[#091F18] to-[#040D0A]"
-          : "bg-[#061410]"
+          ? "bg-gradient-to-b from-[#EDF4F0] via-[#F7F5F0] to-[#EBF3F8]"
+          : "bg-[#EDF4F0]"
       )}
     >
       <PreloaderCurtain />
 
-      {/* Real-time 3D WebGL + GPU Morph + Slosh + Mirror Floor + Lens FX */}
       {!webglFallback && (
         <WebGLStage
           scrollProgressRef={scrollProgressRef}
@@ -278,7 +266,7 @@ export function Experience3D() {
         />
       )}
 
-      {/* 3D->2D Projected Macro Callout Pins (Act 4, zero React re-renders) */}
+      {/* 3D->2D Projected Macro Callout Pins (Act 4) */}
       <div
         aria-hidden="true"
         className="hidden md:block fixed inset-0 z-20 pointer-events-none overflow-hidden"
@@ -302,15 +290,15 @@ export function Experience3D() {
                 style={{ backgroundColor: currentAccentHex }}
               />
             </span>
-            <div className="h-px w-6 bg-[#F7F5F0]/45" />
-            <div className="rounded-xl border border-[#F7F5F0]/18 bg-[#061410]/82 px-3 py-2 backdrop-blur-md shadow-lg">
+            <div className="h-px w-6 bg-[#0F2920]/35" />
+            <div className="rounded-xl border border-[#0F2920]/15 bg-white/90 px-3 py-2 backdrop-blur-md shadow-md">
               <p
-                className="font-mono text-[10px] uppercase tracking-[0.18em]"
+                className="font-mono text-[10px] uppercase tracking-[0.18em] font-semibold"
                 style={{ color: currentAccentHex }}
               >
                 {pin.code} · {pin.title}
               </p>
-              <p className="text-[11px] text-[#F7F5F0]/80 whitespace-nowrap">
+              <p className="text-[11px] text-[#466156] whitespace-nowrap">
                 {pin.detail}
               </p>
             </div>
@@ -325,30 +313,30 @@ export function Experience3D() {
         className={cn(
           "hidden md:flex fixed top-0 left-0 z-50 -translate-x-1/2 -translate-y-1/2 pointer-events-none items-center justify-center rounded-full border transition-[width,height,background-color,border-color] duration-200",
           reticleExpanded
-            ? "h-24 w-24 border-[#C6A769] bg-[#C6A769]/15 backdrop-blur-sm"
-            : "h-7 w-7 border-[#F7F5F0]/45 bg-transparent"
+            ? "h-24 w-24 border-[#0F5132] bg-white/45 backdrop-blur-sm"
+            : "h-7 w-7 border-[#0F2920]/35 bg-transparent"
         )}
       >
         {reticleExpanded && (
-          <span className="font-mono text-[9.5px] tracking-[0.18em] text-[#F7F5F0]">
+          <span className="font-mono text-[9.5px] font-semibold tracking-[0.18em] text-[#0F2920]">
             {draggingVial ? "ÇEVİRİLİYOR" : "İNCELE"}
           </span>
         )}
       </div>
 
-      {/* Fixed Minimalist HUD Header */}
+      {/* Fixed Bright Frosted Glass HUD Header */}
       <header className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 pt-4 sm:pt-5 pointer-events-none">
         <div className="mx-auto max-w-7xl flex items-center justify-between gap-3">
           <a
             href="#act-1"
-            className="pointer-events-auto inline-flex items-center gap-3 rounded-full border border-[#F7F5F0]/14 bg-[#061410]/65 px-3.5 py-2 backdrop-blur-md hover:border-[#C6A769]/50 transition-colors"
+            className="pointer-events-auto inline-flex items-center gap-3 rounded-full border border-[#0F2920]/12 bg-white/78 px-3.5 py-2 backdrop-blur-md shadow-xs hover:border-[#0F5132]/45 transition-colors"
           >
-            <BotanicalEmblem light className="w-7 h-7" />
+            <BotanicalEmblem className="w-7 h-7" />
             <div className="leading-none pr-1">
-              <span className="block font-serif text-base sm:text-lg font-semibold tracking-wide text-[#F7F5F0]">
+              <span className="block font-serif text-base sm:text-lg font-semibold tracking-wide text-[#0F2920]">
                 HAYAL ECZANESİ
               </span>
-              <span className="block font-mono text-[9px] uppercase tracking-[0.22em] text-[#8DA698]">
+              <span className="block font-mono text-[9px] uppercase tracking-[0.22em] text-[#466156]">
                 Yenimahalle · Ankara
               </span>
             </div>
@@ -356,17 +344,19 @@ export function Experience3D() {
 
           <div className="pointer-events-auto flex items-center gap-2 sm:gap-2.5">
             {mounted && status && (
-              <div className="hidden lg:inline-flex items-center gap-2 rounded-full border border-[#F7F5F0]/14 bg-[#061410]/65 px-3.5 py-2 text-xs backdrop-blur-md">
+              <div className="hidden lg:inline-flex items-center gap-2 rounded-full border border-[#0F2920]/12 bg-white/78 px-3.5 py-2 text-xs backdrop-blur-md shadow-xs">
                 <span
                   className={cn(
                     "h-2 w-2 rounded-full",
                     status.isOpen
-                      ? "bg-emerald-400 animate-pulse"
-                      : "bg-[#8DA698]"
+                      ? "bg-emerald-600 animate-pulse"
+                      : "bg-[#466156]"
                   )}
                 />
-                <span className="text-[#F7F5F0]/90">{status.badgeText}</span>
-                <span className="font-mono text-[#C6A769] pl-1 border-l border-[#F7F5F0]/15">
+                <span className="text-[#0F2920] font-medium">
+                  {status.badgeText}
+                </span>
+                <span className="font-mono text-[#0F5132] font-semibold pl-1 border-l border-[#0F2920]/15">
                   {status.formattedTime}
                 </span>
               </div>
@@ -381,8 +371,8 @@ export function Experience3D() {
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-mono uppercase tracking-[0.12em] backdrop-blur-md transition-colors cursor-pointer",
                 soundEnabled
-                  ? "border-[#C6A769] bg-[#C6A769]/20 text-[#C6A769]"
-                  : "border-[#F7F5F0]/18 bg-[#061410]/65 text-[#F7F5F0]/80 hover:border-[#C6A769]"
+                  ? "border-[#0F5132] bg-[#0F5132] text-white"
+                  : "border-[#0F2920]/14 bg-white/78 text-[#0F2920] hover:border-[#0F5132]"
               )}
             >
               {soundEnabled ? (
@@ -400,7 +390,7 @@ export function Experience3D() {
                 href={buildWhatsappHref()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-[#091F18] transition-all hover:brightness-110"
+                className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition-all hover:brightness-110"
                 style={{ backgroundColor: currentAccentHex }}
               >
                 <MessageCircle className="w-4 h-4" />
@@ -411,10 +401,10 @@ export function Experience3D() {
         </div>
       </header>
 
-      {/* Right Vertical 6-Chapter Navigator */}
+      {/* Right Vertical 6-Chapter Navigator (2xl+ so it never clips) */}
       <nav
         aria-label="Sahne bölümleri"
-        className="hidden xl:flex fixed right-7 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-3"
+        className="hidden 2xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-3"
       >
         {CHAPTERS.map((ch, idx) => {
           const isCurrent = activeChapter === idx;
@@ -426,10 +416,10 @@ export function Experience3D() {
             >
               <span
                 className={cn(
-                  "font-mono text-[10px] uppercase tracking-[0.18em] transition-all",
+                  "font-mono text-[10px] uppercase tracking-[0.16em] transition-all",
                   isCurrent
-                    ? "text-[#F7F5F0] opacity-100"
-                    : "text-[#8DA698] opacity-45 group-hover:opacity-90"
+                    ? "text-[#0F2920] font-semibold opacity-100"
+                    : "text-[#466156] opacity-55 group-hover:opacity-100"
                 )}
               >
                 {ch.code} · {ch.label}
@@ -437,7 +427,7 @@ export function Experience3D() {
               <span
                 className={cn(
                   "h-2 rounded-full transition-all duration-300",
-                  isCurrent ? "w-6" : "w-2 bg-[#F7F5F0]/30 group-hover:w-3.5"
+                  isCurrent ? "w-6" : "w-2 bg-[#0F2920]/25 group-hover:w-3.5"
                 )}
                 style={
                   isCurrent ? { backgroundColor: currentAccentHex } : undefined
@@ -451,31 +441,31 @@ export function Experience3D() {
       {/* Bottom-Left Telemetry Progress */}
       <div
         aria-hidden="true"
-        className="hidden lg:flex fixed bottom-7 left-8 z-30 pointer-events-none items-center gap-3 font-mono text-[11px] tracking-[0.2em] text-[#8DA698]"
+        className="hidden lg:flex fixed bottom-7 left-8 z-30 pointer-events-none items-center gap-3 font-mono text-[11px] tracking-[0.2em] text-[#466156]"
       >
         <span
           className="h-1.5 w-1.5 rounded-full"
           style={{ backgroundColor: currentAccentHex }}
         />
         <span>SAHNE AKIŞI</span>
-        <span className="text-[#F7F5F0] tabular-nums">
+        <span className="text-[#0F2920] font-semibold tabular-nums">
           {String(scrollPercent).padStart(2, "0")}%
         </span>
       </div>
 
-      {/* ACT 1: PORTAL HERO (GPU Cross Particles) */}
+      {/* ACT 1: SUNLIT PORTAL HERO */}
       <section
         id="act-1"
-        className="relative z-10 min-h-[120vh] flex flex-col justify-between px-4 sm:px-8 pt-28 pb-12 pointer-events-none"
+        className="relative z-10 min-h-[115vh] flex flex-col justify-between px-4 sm:px-8 pt-28 pb-12 pointer-events-none"
       >
         <div className="act1-content mx-auto w-full max-w-7xl my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <div className="hero-stagger inline-flex items-center gap-2.5 rounded-full border border-[#F7F5F0]/15 bg-[#061410]/65 px-4 py-1.5 text-[11px] font-mono uppercase tracking-[0.2em] text-[#C6A769] backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="hero-stagger inline-flex items-center gap-2.5 rounded-full border border-[#0F2920]/12 bg-white/78 px-4 py-1.5 text-[11px] font-mono uppercase tracking-[0.2em] text-[#0F5132] backdrop-blur-md">
+              <Sparkles className="w-3.5 h-3.5 text-[#B68D40]" />
               <span>39.96°N · 32.78°E · KARŞIYAKA / YENİMAHALLE</span>
             </div>
 
-            <h1 className="hero-stagger font-serif text-[clamp(3.1rem,7.2vw,6.4rem)] leading-[0.94] tracking-[-0.025em] font-medium text-[#F7F5F0]">
+            <h1 className="hero-stagger font-serif text-[clamp(3.1rem,7.2vw,6.2rem)] leading-[0.94] tracking-[-0.025em] font-medium text-[#0F2920]">
               <span className="block overflow-hidden">Bilimin Zarafeti,</span>
               <span
                 className="block italic mt-1 transition-colors duration-500"
@@ -485,17 +475,18 @@ export function Experience3D() {
               </span>
             </h1>
 
-            <p className="hero-stagger max-w-lg text-sm sm:text-base leading-relaxed text-[#F7F5F0]/75">
-              Hayal Eczanesi&apos;nin 5 uzmanlık dünyasını gerçek zamanlı 3D
-              sahnede keşfedin. Kaydırdıkça parçacıklar şekil değiştirir,
-              şişeyi sürükledikçe içindeki serum fiziksel olarak çalkalanır.
+            <p className="hero-stagger max-w-lg text-sm sm:text-base leading-relaxed text-[#466156]">
+              Hayal Eczanesi&apos;nin 5 uzmanlık dünyasını ferah, gün ışığı
+              alan 3D atölyemizde keşfedin. Aşağı kaydırdıkça 5 cam şişe
+              yan yana sıralanır; seçip sürükleyerek yakından inceleyebilirsiniz.
             </p>
 
             <div className="hero-stagger pointer-events-auto flex flex-wrap items-center gap-3 pt-2">
               <MagneticButton>
                 <a
                   href="#act-2"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#F7F5F0] px-6 py-3.5 text-sm font-semibold text-[#091F18] hover:bg-[#C6A769] transition-colors"
+                  className="inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold text-white shadow-md transition-transform hover:scale-[1.02]"
+                  style={{ backgroundColor: currentAccentHex }}
                 >
                   <span>3D Vitrini Keşfet</span>
                   <ArrowDown className="w-4 h-4" />
@@ -504,9 +495,9 @@ export function Experience3D() {
               <MagneticButton>
                 <a
                   href="#act-3"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#F7F5F0]/22 bg-[#061410]/55 px-5 py-3.5 text-sm font-medium text-[#F7F5F0] hover:border-[#C6A769] backdrop-blur-md transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#0F2920]/18 bg-white/80 px-5 py-3.5 text-sm font-medium text-[#0F2920] hover:border-[#0F5132] backdrop-blur-md transition-colors"
                 >
-                  <Sparkles className="w-4 h-4 text-[#C6A769]" />
+                  <Sparkles className="w-4 h-4 text-[#B68D40]" />
                   <span>Danışmanlık Sihirbazı</span>
                 </a>
               </MagneticButton>
@@ -514,159 +505,151 @@ export function Experience3D() {
           </div>
         </div>
 
-        <div className="mx-auto w-full max-w-7xl flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.2em] text-[#8DA698]">
+        <div className="mx-auto w-full max-w-7xl flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.2em] text-[#466156]">
           <span>KARŞIYAKA MAH. 521. CADDE NO: 8/A</span>
           <span className="inline-flex items-center gap-2">
             <span>KAYDIRIN</span>
-            <ArrowDown className="w-3.5 h-3.5 animate-bounce text-[#C6A769]" />
+            <ArrowDown className="w-3.5 h-3.5 animate-bounce text-[#0F5132]" />
           </span>
         </div>
       </section>
 
-      {/* ACT 2: INTERACTIVE 3D 5-VIAL MIRROR SHOWCASE (DNA Helix Particles) */}
+      {/* ACT 2: UNOBSTRUCTED SIDE-BY-SIDE 5-VIAL LINEUP + BOTTOM COMPACT DOCK */}
       <section
         id="act-2"
-        className="relative z-10 min-h-[155vh] px-4 sm:px-8 py-24 flex flex-col justify-between pointer-events-none overflow-hidden"
+        className="relative z-10 min-h-[155vh] px-4 sm:px-8 pt-24 pb-10 flex flex-col justify-between pointer-events-none"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/3 left-0 whitespace-nowrap select-none opacity-[0.045]"
-        >
-          <p className="kinetic-band font-serif text-[clamp(5rem,13vw,12rem)] uppercase tracking-[0.08em] text-[#F7F5F0]">
-            HAYAL ECZANESİ · DERMOKOZMETİK · ANNE &amp; BEBEK · MAJİSTRAL ·
-            FİTOTERAPİ ·
-          </p>
-        </div>
+        <div className="sticky top-20 mx-auto w-full max-w-7xl flex flex-col justify-between min-h-[calc(100vh-6rem)]">
+          {/* Top subtle stage caption leaving entire middle stage clear for all 5 side-by-side bottles */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#0F2920]/12 bg-white/75 px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.18em] text-[#0F2920] backdrop-blur-md">
+              <span>02 · Uzmanlık Vitrini</span>
+              <span className="text-[#466156]">· Şişeye Tıkla</span>
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#0F2920]/12 bg-white/75 px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#466156] backdrop-blur-md">
+              <MoveHorizontal className="w-3.5 h-3.5 text-[#0F5132]" />
+              <span>Sürükle &amp; Çevir · ← / →</span>
+            </span>
+          </div>
 
-        <div className="sticky top-24 mx-auto w-full max-w-7xl flex flex-col justify-between min-h-[calc(100vh-8rem)]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Bottom compact dock so ALL 5 side-by-side bottles above remain 100% visible */}
+          <div className="mt-auto space-y-3">
             <div
               data-ui-interactive
-              className="lg:col-span-5 pointer-events-auto rounded-[1.75rem] border border-[#F7F5F0]/14 bg-[#061410]/74 p-6 sm:p-8 backdrop-blur-xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)]"
+              className="pointer-events-auto rounded-[1.5rem] border border-[#0F2920]/12 bg-white/82 p-4 sm:p-5 backdrop-blur-xl shadow-[0_20px_50px_-18px_rgba(15,41,32,0.16)]"
             >
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeVial.id}
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="space-y-5"
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="lg:col-span-5 space-y-1">
                     <span
-                      className="font-mono text-xs uppercase tracking-[0.2em]"
+                      className="font-mono text-[11px] uppercase tracking-[0.18em] font-semibold"
                       style={{ color: currentAccentHex }}
                     >
                       {activeVial.code} / 05 · {activeVial.subtitle}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#8DA698]">
-                      <MoveHorizontal className="w-3.5 h-3.5 text-[#C6A769]" />
-                      <span>Sürükle &amp; ←/→</span>
-                    </span>
-                  </div>
-
-                  <div className="space-y-2">
-                    <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#F7F5F0]">
+                    <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#0F2920] leading-tight">
                       {activeVial.title}
                     </h2>
-                    <p className="text-sm sm:text-base font-medium text-[#F7F5F0]/90">
+                    <p className="text-xs sm:text-sm text-[#466156]">
                       {activeVial.headline}
                     </p>
                   </div>
 
-                  <p className="text-xs sm:text-sm leading-relaxed text-[#F7F5F0]/72">
-                    {activeVial.description}
-                  </p>
-
-                  <ul className="space-y-2 border-t border-[#F7F5F0]/10 pt-4">
+                  <div className="lg:col-span-4 space-y-1.5 border-t lg:border-t-0 lg:border-l border-[#0F2920]/10 pt-3 lg:pt-0 lg:pl-5">
                     {activeVial.specs.map((spec) => (
-                      <li
+                      <p
                         key={spec}
-                        className="flex items-start gap-2.5 text-xs sm:text-sm text-[#F7F5F0]/88"
+                        className="flex items-start gap-2 text-xs text-[#0F2920]/90"
                       >
                         <span
                           className="mt-1.5 h-1.5 w-1.5 rounded-full shrink-0"
                           style={{ backgroundColor: currentAccentHex }}
                         />
                         <span>{spec}</span>
-                      </li>
+                      </p>
                     ))}
-                  </ul>
+                  </div>
 
-                  <div className="pt-1 flex flex-wrap items-center gap-3">
+                  <div className="lg:col-span-3 flex flex-wrap lg:justify-end items-center gap-2">
                     <MagneticButton>
                       <a
                         href={buildWhatsappHref(activeVial.whatsappPrompt)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#091F18] transition-transform hover:scale-[1.02]"
+                        className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold text-white shadow-sm"
                         style={{ backgroundColor: currentAccentHex }}
                       >
-                        <MessageCircle className="w-4 h-4" />
+                        <MessageCircle className="w-3.5 h-3.5" />
                         <span>Eczacıya Sor</span>
-                        <ArrowUpRight className="w-4 h-4" />
+                        <ArrowUpRight className="w-3.5 h-3.5" />
                       </a>
                     </MagneticButton>
                     <a
                       href={PHARMACY_DATA.phone.telHref}
-                      className="inline-flex items-center gap-2 rounded-full border border-[#F7F5F0]/18 px-4 py-2.5 text-xs font-mono text-[#F7F5F0]/85 hover:border-[#F7F5F0]/45 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#0F2920]/18 bg-white px-3.5 py-2.5 text-xs font-mono text-[#0F2920] hover:border-[#0F5132]"
                     >
-                      <Phone className="w-3.5 h-3.5" />
+                      <Phone className="w-3.5 h-3.5 text-[#0F5132]" />
                       <span>{PHARMACY_DATA.phone.display}</span>
                     </a>
                   </div>
                 </motion.div>
               </AnimatePresence>
             </div>
-          </div>
 
-          <div
-            data-ui-interactive
-            className="pointer-events-auto mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F7F5F0]/14 bg-[#061410]/74 p-2.5 backdrop-blur-xl"
-          >
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              {VIALS_CONFIG.map((vial, idx) => {
-                const selected = idx === activeIndex;
-                return (
-                  <button
-                    key={vial.id}
-                    type="button"
-                    onClick={() => handleSelectVial(idx)}
-                    className={cn(
-                      "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-mono uppercase tracking-[0.12em] transition-all cursor-pointer whitespace-nowrap",
-                      selected
-                        ? "text-[#091F18] font-semibold shadow-sm"
-                        : "text-[#F7F5F0]/70 hover:text-[#F7F5F0] hover:bg-[#F7F5F0]/8"
-                    )}
-                    style={
-                      selected ? { backgroundColor: vial.accentHex } : undefined
-                    }
-                  >
-                    <span>{vial.code}</span>
-                    <span>{vial.shortLabel}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <div
+              data-ui-interactive
+              className="pointer-events-auto flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0F2920]/12 bg-white/82 p-2 backdrop-blur-xl shadow-sm"
+            >
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {VIALS_CONFIG.map((vial, idx) => {
+                  const selected = idx === activeIndex;
+                  return (
+                    <button
+                      key={vial.id}
+                      type="button"
+                      onClick={() => handleSelectVial(idx)}
+                      className={cn(
+                        "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-mono uppercase tracking-[0.12em] transition-all cursor-pointer whitespace-nowrap",
+                        selected
+                          ? "text-white font-semibold shadow-sm"
+                          : "text-[#466156] hover:text-[#0F2920] hover:bg-[#0F2920]/6"
+                      )}
+                      style={
+                        selected ? { backgroundColor: vial.accentHex } : undefined
+                      }
+                    >
+                      <span>{vial.code}</span>
+                      <span>{vial.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="flex items-center gap-2 ml-auto">
-              <button
-                type="button"
-                aria-label="Önceki uzmanlık şişesi"
-                onClick={() => handleStep(-1)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#F7F5F0]/18 text-[#F7F5F0] hover:border-[#C6A769] transition-colors cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Sonraki uzmanlık şişesi"
-                onClick={() => handleStep(1)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#F7F5F0]/18 text-[#F7F5F0] hover:border-[#C6A769] transition-colors cursor-pointer"
-              >
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2 ml-auto">
+                <button
+                  type="button"
+                  aria-label="Önceki uzmanlık şişesi"
+                  onClick={() => handleStep(-1)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#0F2920]/15 bg-white text-[#0F2920] hover:border-[#0F5132] transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Sonraki uzmanlık şişesi"
+                  onClick={() => handleStep(1)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#0F2920]/15 bg-white text-[#0F2920] hover:border-[#0F5132] transition-colors cursor-pointer"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -678,7 +661,7 @@ export function Experience3D() {
         onPreviewUpdate={handleWizardPreview}
       />
 
-      {/* ACT 4: MACRO EXPLODED-VIEW CLINICAL ANATOMY (Orbital Ring Particles) */}
+      {/* ACT 4: MACRO EXPLODED-VIEW CLINICAL ANATOMY */}
       <section
         id="act-4"
         className="relative z-10 min-h-[150vh] px-4 sm:px-8 py-28 pointer-events-none"
@@ -687,12 +670,12 @@ export function Experience3D() {
           <div className="lg:col-span-6 space-y-12">
             <div className="space-y-3">
               <span
-                className="font-mono text-xs uppercase tracking-[0.22em]"
+                className="font-mono text-xs uppercase tracking-[0.22em] font-semibold"
                 style={{ color: currentAccentHex }}
               >
                 04 · Yakın Plan Klinik Anatomi
               </span>
-              <h2 className="font-serif text-4xl sm:text-5xl font-medium text-[#F7F5F0] leading-tight">
+              <h2 className="font-serif text-4xl sm:text-5xl font-medium text-[#0F2920] leading-tight">
                 Her Detayda
                 <span
                   className="italic block"
@@ -701,7 +684,7 @@ export function Experience3D() {
                   Bilimsel Özen.
                 </span>
               </h2>
-              <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#8DA698]">
+              <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466156]">
                 Kaydırdıkça 3D formülasyon bileşenlerine ayrılır · Sürükleyerek
                 sıvıyı çalkalayın
               </p>
@@ -712,18 +695,18 @@ export function Experience3D() {
                 <article
                   key={panel.code}
                   data-ui-interactive
-                  className="anatomy-card pointer-events-auto rounded-3xl border border-[#F7F5F0]/14 bg-[#061410]/74 p-6 sm:p-8 backdrop-blur-xl"
+                  className="anatomy-card pointer-events-auto rounded-3xl border border-[#0F2920]/12 bg-white/80 p-6 sm:p-8 backdrop-blur-xl shadow-[0_20px_50px_-22px_rgba(15,41,32,0.14)]"
                 >
                   <span
-                    className="font-mono text-xs tracking-[0.2em]"
+                    className="font-mono text-xs tracking-[0.2em] font-semibold"
                     style={{ color: currentAccentHex }}
                   >
                     {panel.code} · {panel.label}
                   </span>
-                  <h3 className="mt-2 font-serif text-2xl sm:text-3xl font-medium text-[#F7F5F0]">
+                  <h3 className="mt-2 font-serif text-2xl sm:text-3xl font-medium text-[#0F2920]">
                     {panel.title}
                   </h3>
-                  <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#F7F5F0]/75">
+                  <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#466156]">
                     {panel.body}
                   </p>
                 </article>
