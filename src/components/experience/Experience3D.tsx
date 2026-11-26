@@ -337,7 +337,7 @@ export function Experience3D() {
                 HAYAL ECZANESİ
               </span>
               <span className="block font-mono text-[9px] uppercase tracking-[0.22em] text-[#466156]">
-                Yenimahalle · Ankara
+                {PHARMACY_DATA.pharmacist} · Ankara
               </span>
             </div>
           </a>
@@ -456,7 +456,9 @@ export function Experience3D() {
           <div className="lg:col-span-7 space-y-6">
             <div className="hero-stagger inline-flex items-center gap-2.5 rounded-full border border-[#0F2920]/12 bg-white/78 px-4 py-1.5 text-[11px] font-mono uppercase tracking-[0.2em] text-[#0F5132] backdrop-blur-md">
               <Sparkles className="w-3.5 h-3.5 text-[#B68D40]" />
-              <span>39.96°N · 32.78°E · KARŞIYAKA / YENİMAHALLE</span>
+              <span>
+                {PHARMACY_DATA.address.coordinatesLabel} · KARŞIYAKA / YENİMAHALLE
+              </span>
             </div>
 
             <h1 className="hero-stagger font-serif text-[clamp(3.1rem,7.2vw,6.2rem)] leading-[0.94] tracking-[-0.025em] font-medium text-[#0F2920]">

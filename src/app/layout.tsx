@@ -56,6 +56,16 @@ const pharmacyJsonLd = {
   name: PHARMACY_DATA.name,
   description: PHARMACY_DATA.description,
   telephone: PHARMACY_DATA.phone.schemaTelephone,
+  hasMap: PHARMACY_DATA.address.mapsUrl,
+  founder: {
+    "@type": "Person",
+    name: PHARMACY_DATA.pharmacist,
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: PHARMACY_DATA.address.lat,
+    longitude: PHARMACY_DATA.address.lng,
+  },
   address: {
     "@type": "PostalAddress",
     streetAddress: PHARMACY_DATA.address.line1,

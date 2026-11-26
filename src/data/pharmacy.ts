@@ -53,19 +53,22 @@ export function buildWhatsappHref(message?: string): string {
 export const PHARMACY_DATA = {
   name: "Hayal Eczanesi",
   shortName: "Hayal",
+  pharmacist: "Ecz. Hanife GÖK DEMİR",
   tagline: "Bilimin Zarafeti, Şifanın Huzurlu Hali",
   heroEyebrow: "Karşıyaka · Yenimahalle, Ankara",
   description:
-    "Ankara Yenimahalle Karşıyaka Mahallesi'nde bilimsel eczacılık rehberliği, dermokozmetik cilt danışmanlığı, anne-bebek bakımı ve kişiye özel sağlık desteği sunan modern eczaneniz.",
+    "Ecz. Hanife GÖK DEMİR yönetiminde, Ankara Yenimahalle Karşıyaka Mahallesi'nde bilimsel eczacılık rehberliği, dermokozmetik cilt danışmanlığı, anne-bebek bakımı ve kişiye özel sağlık desteği sunan modern eczaneniz.",
   address: {
     line1: "Karşıyaka Mahallesi, 521. Cadde No: 8/A",
     district: "Yenimahalle",
     city: "Ankara",
     full: "Karşıyaka Mahallesi, 521. Cadde No: 8/A, Yenimahalle / Ankara",
-    mapsUrl:
-      "https://www.google.com/maps/search/?api=1&query=Hayal+Eczanesi+Kar%C5%9F%C4%B1yaka+Mahallesi+521.+Cadde+No%3A8%2FA+Yenimahalle+Ankara",
+    lat: 39.9712602,
+    lng: 32.7919924,
+    coordinatesLabel: "39.97°N · 32.79°E",
+    mapsUrl: "https://maps.app.goo.gl/AEDnyU353iNWsvU76",
     mapsEmbedUrl:
-      "https://www.google.com/maps?q=Kar%C5%9F%C4%B1yaka+Mahallesi+521.+Cadde+No%3A8%2FA+Yenimahalle+Ankara&output=embed",
+      "https://www.google.com/maps?q=39.9712602,32.7919924(Hayal%20Eczanesi)&z=17&output=embed",
   },
   phone: {
     display: "0312 336 15 65",

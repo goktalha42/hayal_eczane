@@ -53,6 +53,9 @@ export function AccessPortal3D({ accentHex }: { accentHex: string }) {
             <h2 className="font-serif text-4xl sm:text-5xl font-medium text-[#0F2920]">
               {PHARMACY_DATA.name}
             </h2>
+            <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#0F5132]">
+              Mesul Müdür &amp; Eczacı: {PHARMACY_DATA.pharmacist}
+            </p>
             <p className="text-sm sm:text-base text-[#466156]">
               {PHARMACY_DATA.address.full}
             </p>
@@ -283,8 +286,8 @@ export function AccessPortal3D({ accentHex }: { accentHex: string }) {
 
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#466156]">
             <span>
-              © {new Date().getFullYear()} {PHARMACY_DATA.name} · Tüm hakları
-              saklıdır.
+              © {new Date().getFullYear()} {PHARMACY_DATA.name} ·{" "}
+              {PHARMACY_DATA.pharmacist}
             </span>
             <span className="font-mono uppercase tracking-[0.14em] text-[#0F5132]">
               Karşıyaka · Yenimahalle · Ankara
